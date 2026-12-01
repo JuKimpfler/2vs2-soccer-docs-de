@@ -1,0 +1,40 @@
+site_name: 2vs2 Soccer Doku
+site_description: Dokumentation des 2vs2 LWL Soccer-Roboters der RoboterAG Markdorf (Bodensee Koalas)
+site_url: ""
+repo_url: https://github.com/REPLACE_ME/2vs2-soccer-docs
+repo_name: 2vs2-soccer-docs
+docs_dir: docs
+site_dir: site
+theme:
+  name: material
+  language: de
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/weather-night
+        name: Dunkelmodus
+    - scheme: slate
+      toggle:
+        icon: material/weather-sunny
+        name: Hellmodus
+markdown_extensions:
+  - admonition
+  - pymdownx.superfences
+  - pymdownx.details
+  - pymdownx.tabbed
+  - tables
+  - toc:
+      permalink: true
+nav:
+  - Start: index.md
+  - Architektur: architektur.md
+  - Teensy-Code: teensy-code.md
+  - ESP32-Code: esp32-code.md
+  - Sensorfusion & Navigation: sensorfusion.md
+  - Pathfinding: pathfinding.md
+  - GitLab-Projektübersicht: gitlab-projekte.md
