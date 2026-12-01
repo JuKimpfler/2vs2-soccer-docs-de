@@ -1,8 +1,8 @@
 site_name: 2vs2 Soccer Doku
 site_description: Dokumentation des 2vs2 LWL Soccer-Roboters der RoboterAG Markdorf (Bodensee Koalas)
 site_url: ""
-repo_url: https://github.com/REPLACE_ME/2vs2-soccer-docs
-repo_name: 2vs2-soccer-docs
+repo_url: https://github.com/JuKimpfler/2vs2-soccer-docs-de
+repo_name: 2vs2-soccer-docs-de
 docs_dir: docs
 site_dir: site
 theme:
@@ -35,6 +35,3 @@ nav:
   - Architektur: architektur.md
   - Teensy-Code: teensy-code.md
   - ESP32-Code: esp32-code.md
-  - Sensorfusion & Navigation: sensorfusion.md
-  - Pathfinding: pathfinding.md
-  - GitLab-Projektübersicht: gitlab-projekte.md
