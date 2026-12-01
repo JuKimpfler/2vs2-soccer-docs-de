@@ -1,9 +1,15 @@
-# Schalter, Taster, Start/RCJ (SwitchBoard + fancyBTN)
+# Schalter & Taster
 
 Alle Bedienelemente des Roboters: fünf Schalter, der Start-Schalter, fünf Taster und die RCJ-Jury-Start-Schnittstelle. Sie hängen an zwei TCA9534-Expandern auf dem SwitchBoard und werden von `systemlib` ausgewertet.
 
 - **Board:** Teensy 4.0 · **Bus:** `Wire1` · **Treiber:** `lib/fancyBTN/fancyBTN.h` (+ TCA9534DW, siehe [I/O-Expander](io-expander.md))
 - **Relevanter Code:** `readExpanders()`, `giveStart()`, `updateMotors()` in `lib/systemlib/systemlib.cpp`
+
+## Verwendung im Hauptprogramm
+
+- **Aufruf:** `readExpanders()` alle 50 ms (Guard `gExp`); `fancyBTN.update()` dagegen **jeden Zyklus**.
+- **Taktik/Start:** `giveStart()` entscheidet über RCJ-Jury oder physischen Start-Schalter; die `fancyBTNstates[5]` stehen für Menüs/Debug bereit.
+- **Sicherheit:** Der Kill-Schalter wird in `updateMotors()` aus dem Cache gelesen; bei `swValid == false` stoppt `SW_FAILSAFE_KILL` alle Motoren.
 
 ## Pin-Belegung
 

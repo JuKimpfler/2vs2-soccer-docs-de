@@ -1,4 +1,4 @@
-# Positionsfusion auf dem ESP32
+# Positionsfusion
 
 Der Teensy weiß nur, **wohin** er will (Taktik) — wo er auf dem Feld steht, rechnet der **ESP32** aus: aus den vier XM125-Radar-Distanzen und der Odometrie der Motoren, kombiniert in einem **1D-Kalman-Filter je Achse**. Das Ergebnis (X/Y in cm) geht über die `DataSync` zurück an den Teensy.
 

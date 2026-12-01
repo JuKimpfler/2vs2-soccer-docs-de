@@ -1,8 +1,14 @@
-# Cam (`lib/Cam`) — OpenMV-Kameras
+# Kameras (OpenMV)
 
 Zwei OpenMV-Kameras liefern das **Tor-Bearing** (Winkel zum Tor im Feld-Koordinatensystem). Damit kann die Taktik Richtung Tor ausrichten, auch wenn die Position (Radar/Fusion) gerade nicht belastbar ist.
 
 - **Board:** Teensy 4.0 · **Bus:** 2× UART · **Treiber:** `lib/Cam/Cam.h` im [teensy_code-Repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Cam/Cam.h)
+
+## Verwendung im Hauptprogramm
+
+- **Aufruf:** In `readSensors()` läuft pro Zyklus `Cam1.Update(BNO_OrbitDir)` / `Cam2.Update(...)` — gemessen < 1 µs.
+- **Taktik:** `giveCam1Angle()`/`giveCam2Angle()` liefern das Tor-Bearing im Feld-KS; damit richtet sich die Taktik zum Tor aus, wenn die Position nicht belastbar ist.
+- **Heading-Quelle:** `BNO_OrbitDir` kommt vom ESP32 (siehe [BNO055](bno055.md)) — Kamera und Heading werden hier zusammengeführt.
 
 ## Die zwei Instanzen
 

@@ -1,9 +1,15 @@
-# IR-Ring (`lib/IR/ir_ring.h`)
+# IR-Ring
 
 Der IR-Ring ist das zentrale Sensorik-Element des Roboters: er erkennt den Ball und liefert **Richtung und Distanz** — die Basis für Ballverfolgung, `hasBall` und die Ballposition im Feld-Koordinatensystem.
 
 - **Board:** Teensy 4.0 · **Bus:** `Wire1` (TNS-Bus, 1 MHz) · **Adresse:** 0x0A
 - **Treiber:** `lib/IR/ir_ring.h` im [teensy_code-Repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/IR/ir_ring.h)
+
+## Verwendung im Hauptprogramm
+
+- **Aufruf:** `readIR()` in jedem Zyklus der Teensy-Hauptschleife — bewacht von `gIR` (Budget 2500 µs, gemessen ≈ 260 µs), also nicht gedrosselt, aber abschaltbar.
+- **Taktik:** `IR_Angle`, `IR_Distance` und `giveHasBall()` sind die Basis für Ballverfolgung und Orbit; daraus baut `systemlib` die `Ball_Position` im Feld-Koordinatensystem.
+- **Zusammenspiel:** Der Ballwinkel wird mit `BNO_OrbitDir` (Heading vom ESP32, siehe [BNO055](bno055.md)) ins Feld-KS gedreht.
 
 ## Hardware
 

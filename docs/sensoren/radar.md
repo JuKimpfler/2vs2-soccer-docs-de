@@ -1,9 +1,15 @@
-# RadarArray + XM125 (`lib/RadarArray`, `lib/XM125` auf dem ESP32)
+# Radar (XM125)
 
 Vier Acconeer XM125 Ultraschall-Radar-Module messen die **Distanz zu den vier Banden** — vorne, rechts, hinten, links. Daraus berechnet der ESP32 die Position auf dem Feld (siehe [Positionsfusion](fusion.md)). Der ESP32 ist hier Master von vier Sensoren am eigenen I2C-Bus `Wire`.
 
 - Board: ESP32-S3 · Bus: I2C `Wire` · vier Instanzen `XM125Distance` im `RadarArray`
 - Treiber: [lib/RadarArray](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/RadarArray) und [lib/XM125](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/XM125) im esp32_code-Repo
+
+## Verwendung im Hauptprogramm
+
+- **Aufruf:** Die Radar-Daten werden in `readSensors()` gezogen (je Sensor ein Guard, Budget 3000 µs) — `update()` selbst wird nie gerufen.
+- **Fusion:** `DistRaw` der vier Sensoren ist die Mess-Eingabe von `calculatePosition()` (siehe [Positionsfusion](fusion.md)).
+- **Taktik:** `Dist` liefert die Bandenabstände (Torkorrektur `goalOffset`, `AtGoal`); die fertige Position geht per `DataSync` an den Teensy.
 
 ## Adressen und Zuordnung
 

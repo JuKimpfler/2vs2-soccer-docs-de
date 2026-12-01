@@ -1,8 +1,13 @@
-# SRF08 (`lib/SRF08`) — Ultraschall (derzeit deaktiviert)
+# SRF08
 
 Der SRF08 ist ein I2C-Ultraschall-Entfernungsmesser. Der Treiber im Repo ist ausgereift (nicht-blockierend, mit Filterpipeline) — **aber `readUS()` ist in `systemlib` auskommentiert, alle `giveUS_*()` liefern daher 0.** Die Bibliothek bleibt für eine spätere Nutzung erhalten.
 
 - **Board:** Teensy 4.0 (historisch) · **Bus:** I2C · **Treiber:** `lib/SRF08/SRF08.h` im [teensy_code-Repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/SRF08/SRF08.h)
+
+## Verwendung im Hauptprogramm
+
+- **Aktuell keiner:** `readUS()` ist in `systemlib` auskommentiert; alle `giveUS_*()` liefern 0.
+- **Wiedereinbinden:** Der Aufrufort wäre die Sensorlese-Kette (non-blocking: anstoßen, später abholen); der Treiber selbst ist zyklustauglich.
 
 ## Nicht-blockierende Zustandsmaschine
 
