@@ -1,0 +1,15 @@
+[project]
+name = "soccer-docs-sync-worker"
+version = "0.1.0"
+description = "Mistral Workflows worker: synchronisiert die 2vs2-Soccer-Doku (DE/EN) mit dem Markdorf-GitLab"
+requires-python = ">=3.12"
+dependencies = [
+    "mistralai-workflows[mistralai]>=3.10,<4",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
