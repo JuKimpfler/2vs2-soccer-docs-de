@@ -106,7 +106,7 @@ void loop() {
 10. `updateHeadingController()` → `updateMotors()` (70–160 µs) → `kickUpdate(100)` — pflegt den 100-ms-Kicker-Impuls und setzt das Ausgangspin zuverlässig zurück
 11. `BNO_Calib`-Flag nach 200 ms zurücksetzen
 
-Alle Sensoren und ihre Anbindung im Detail: [Sensor-Libraries](sensoren.md).
+Alle Sensoren und ihre Anbindung im Detail: [Sensor-Libraries](sensoren/index.md).
 
 ### Hardware-Schalter (`SYS_EN_*` in `params.h`)
 
@@ -132,7 +132,7 @@ Der Regler rechnet intern im Bogenmaß; `setHeading()` erwartet den Sollwert des
 
 ### Position — kommt vom ESP32
 
-Der Teensy rechnet die Position **nicht** selbst: Nach `datasync.update()` übernimmt `readSensors()` sie aus der `DataSync` — der ESP32 fusioniert dort Odometrie + Radar (1D-Kalman je Achse). Details: [ESP32-Code](esp32-code.md#positionsbestimmung-systemlib-auf-dem-esp32) und [Sensor-Libraries](sensoren.md#wo-die-sensordaten-landen-positionsfusion-auf-dem-esp32).
+Der Teensy rechnet die Position **nicht** selbst: Nach `datasync.update()` übernimmt `readSensors()` sie aus der `DataSync` — der ESP32 fusioniert dort Odometrie + Radar (1D-Kalman je Achse). Details: [ESP32-Code](esp32-code.md#positionsbestimmung-systemlib-auf-dem-esp32) und [Sensor-Libraries](sensoren/fusion.md).
 
 ```cpp
 PositionData p = sys.givePosition();   // X, Y [cm], Certainty 0..1, AtGoal, XValid/YValid
@@ -206,7 +206,7 @@ Im PlatformIO-Sidebar erscheinen zusätzlich Custom Targets für Build + BT-Uplo
 
 - `delay(debugTimeout)` ist im Init auf 0 gesetzt (`setDebugTimeout(0)`) — im Spielbetrieb blockiert nichts; für Tests per `setDebugTimeout()` einstellbar.
 - `readUS()` auskommentiert → alle `giveUS_*()` liefern 0.
-- IR-Rohdaten-Ausgabe per `#if false` deaktiviert; die Distanz-Umrechnung existiert (`xAusY`/LUT), siehe [Sensor-Libraries](sensoren.md#ir-ring-libirir_ringh).
+- IR-Rohdaten-Ausgabe per `#if false` deaktiviert; die Distanz-Umrechnung existiert (`xAusY`/LUT), siehe [Sensor-Libraries](sensoren/teensy.md#ir-ring-libirir_ringh).
 - Regler werden mit `new` angelegt und nie freigegeben.
 - `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` werden nirgends ausgewertet; der Dribbler wird in `updateMotors()` nicht angesteuert.
 - `src/Test-Controller.cpp` ist in diesem Zustand nicht übersetzbar (ruft nicht existierende Funktionen auf).

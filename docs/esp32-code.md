@@ -101,7 +101,7 @@ Interessant an dieser Struktur:
   - `isCon` = Verbindung zum Sensor steht,
   - `Time` = Zeitstempel der Messung (Basis für den Alters-/Certainty-Abfall).
 - **Sensorreihenfolge:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x54), `RadarHi = 2` (0x53), `RadarLi = 3` (0x52) — vorne/rechts/hinten/links.
-- Ein ausführliches Unterkapitel zum XM125-Treiber und zur Radar-Anbindung: [Sensor-Libraries](sensoren.md#radararray-xm125-libradararray-libxm125-auf-dem-esp32).
+- Ein ausführliches Unterkapitel zum XM125-Treiber und zur Radar-Anbindung: [Sensor-Libraries](sensoren/esp32.md#radararray-xm125-libradararray-libxm125-auf-dem-esp32).
 
 ## Positionsbestimmung (systemlib auf dem ESP32)
 
@@ -118,13 +118,13 @@ Die Feldposition wird **auf dem ESP32** aus **Odometrie + Radar** fusioniert und
 - **Ausgabefilter:** Abweichungen über `FUS_GATE_SIGMA` = 3σ werden ignoriert (Gate); stabil abweichende Werte über 300/1500 ms setzen die Position neu (Reacquisition); Radar-Korrekturen werden um `FUS_RADAR_LATENCY_MS` = 30 ms in die Filterhistorie nachgetragen
 - **Gültigkeit:** σ ≤ `FUS_VALID_SIGMA` (5) → Achse gültig; σ > `FUS_LOST_SIGMA` (40) → `Position = −1` (verloren); `Certainty = 1/(1 + 0.3·max(σx, σy))`
 
-Alle Parameter (`FUS_*` in `params.h`) und Details des Filters: [Sensor-Libraries](sensoren.md#wo-die-sensordaten-landen-positionsfusion-auf-dem-esp32).
+Alle Parameter (`FUS_*` in `params.h`) und Details des Filters: [Sensor-Libraries](sensoren/fusion.md).
 
 Alle Parameter und Details: [lib/systemlib/systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/systemlib/systemlib.md) im esp32_code-Repo (Abschnitte *Position aus den Radarwerten*, *Tore*, *Certainty*).
 
 ## SwitchBoard, Buzzer, Schalter
 
-- `SW_Bits` in der `DataSync` **kann** auf dem ESP32 gefüllt werden: `readSwitchboard()` liest die Expander des SwitchBoards (IC1/IC2, Adressen 0x26/0x27, Drossel `SW_READ_PERIOD_MS`, Guard `gSW`, Fehlerzähler bis `SW_FAIL_LIMIT`) und verpackt die Bytes als `swByte | btnByte<<8 | valid<<16`. **Default ist das aber abgeschaltet** (`SYS_EN_SWITCHBOARD = 0` auf dem ESP, `SYS_SWITCHBOARD_ON_ESP = 0` auf dem Teensy) — standardmäßig liest der Teensy das SwitchBoard selbst über `Wire1`. Details: [Sensor-Libraries](sensoren.md#schalter-taster-startrcj-switchboard-fancybtn).
+- `SW_Bits` in der `DataSync` **kann** auf dem ESP32 gefüllt werden: `readSwitchboard()` liest die Expander des SwitchBoards (IC1/IC2, Adressen 0x26/0x27, Drossel `SW_READ_PERIOD_MS`, Guard `gSW`, Fehlerzähler bis `SW_FAIL_LIMIT`) und verpackt die Bytes als `swByte | btnByte<<8 | valid<<16`. **Default ist das aber abgeschaltet** (`SYS_EN_SWITCHBOARD = 0` auf dem ESP, `SYS_SWITCHBOARD_ON_ESP = 0` auf dem Teensy) — standardmäßig liest der Teensy das SwitchBoard selbst über `Wire1`. Details: [Sensor-Libraries](sensoren/teensy.md#schalter-taster-startrcj-switchboard-fancybtn).
 - **Buzzer (Pin 2):** Piep nach erfolgreicher Initialisierung; über `AmazingMusic` sind weitere Töne möglich.
 - **Schalter (Pin 3):** direkter Eingang am XIAO.
 
