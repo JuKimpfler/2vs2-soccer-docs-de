@@ -1,20 +1,74 @@
-# Sensor-Bibliotheken und ihre Anbindung
+# Sensoren — Übersicht
 
-Dieses Kapitel geht Bibliothek für Bibliothek durch: **welche Hardware dranhängt, über welchen Bus, mit welchen Pins/Adressen, wie `systemlib` sie initialisiert und zyklisch liest** und welche API die Taktik benutzt. Grundlage ist ausschließlich der Code am `HEAD` von [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) und [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) (`lib/include/enum.h`, `lib/include/params.h` und die einzelnen `lib/<Name>/`-Ordner).
+Jeder Sensor hat eine eigene Seite: Hardware, Bus/Pins, wie `systemlib` ihn initialisiert und zyklisch liest, seine API und die Stolperfallen. Grundlage ist ausschließlich der Code am `HEAD` von [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) und [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code).
 
 <div class="grid cards" markdown>
 
--   :material-chip:{ .lg .middle } **[Teensy-Sensoren](teensy.md)**
+-   :material-soccer:{ .lg .middle } **[IR-Ring](ir-ring.md)**
 
     ---
 
-    IR-Ring, ADC + LineDetector, I/O-Expander, Buttons/Start/RCJ, INA219, SRF08, Kameras, Flow-Maus
+    16 IR-Empfänger + 8 TSSP: Ballwinkel und -distanz, LUT-Umrechnung, `giveHasBall`
 
--   :material-radar:{ .lg .middle } **[ESP32-Sensoren](esp32.md)**
+-   :material-chip:{ .lg .middle } **[ADC108S102](adc.md)**
 
     ---
 
-    BNO055 (IMU/Heading) und 4x XM125-Radar mit dem wartefreien `RadarArray`
+    7 SPI-ADCs: 6 Linien-ADCs + Motor-ADC (Ströme/Drehzahlen), Pipelining
+
+-   :material-radar:{ .lg .middle } **[LineDetector](line-detector.md)**
+
+    ---
+
+    48 Linien-Sensoren: adaptive Schwellen, Fluchtrichtung, STUCK-Erkennung
+
+-   :material-memory:{ .lg .middle } **[I/O-Expander (TCA9534)](io-expander.md)**
+
+    ---
+
+    5 Instanzen: Motor-Enable/DIR, Power-Schienen, SwitchBoard-Schalter
+
+-   :material-toggle-switch:{ .lg .middle } **[Schalter & Taster](buttons.md)**
+
+    ---
+
+    SwitchBoard IC1/IC2, fancyBTN (Doppelklick/Longpress), Start/RCJ, Kill
+
+-   :material-battery:{ .lg .middle } **[INA219](ina219.md)**
+
+    ---
+
+    Strom/Spannung Akku, Motor, Dribbler; Energy in Wh
+
+-   :material-sonar:{ .lg .middle } **[SRF08](srf08.md)**
+
+    ---
+
+    Ultraschall, non-blocking + Median/EMA-Filter (aktuell deaktiviert)
+
+-   :material-camera:{ .lg .middle } **[Kameras (OpenMV)](cam.md)**
+
+    ---
+
+    Cam1/Cam2 über UART: Tor-Bearing in Feldkoordinaten
+
+-   :material-mouse:{ .lg .middle } **[PMW3389 Flow-Maus](pmw3389.md)**
+
+    ---
+
+    SPI-Maus über 74HC138-Decoder-Port 6 (nicht in systemlib eingebunden)
+
+-   :material-compass:{ .lg .middle } **[BNO055](bno055.md)**
+
+    ---
+
+    IMU/Heading auf dem ESP32, IMU-Mode, Orbit-Direction
+
+-   :material-radar:{ .lg .middle } **[Radar (XM125)](radar.md)**
+
+    ---
+
+    4× Banden-Distanz, RadarArray, XM125-Register-Maschine, Counts≠mm
 
 -   :material-target:{ .lg .middle } **[Positionsfusion](fusion.md)**
 
@@ -22,9 +76,16 @@ Dieses Kapitel geht Bibliothek für Bibliothek durch: **welche Hardware dranhän
 
     1D-Kalman je Achse: Odometrie führt, Radar korrigiert
 
+-   :material-shield-check:{ .lg .middle } **[SensorGuard](sensorguard.md)**
+
+    ---
+
+    Zeitbudgets, Abschaltung nach 3 Fehlzügen, Retry mit Backoff
+
 </div>
 
 ## Busse und Pins im Überblick (Teensy 4.0)
+
 Pins und Buszuordnung stammen aus `lib/include/enum.h` bzw. `lib/include/params.h` im teensy_code-Repo.
 
 ### I2C
@@ -43,7 +104,7 @@ Pins und Buszuordnung stammen aus `lib/include/enum.h` bzw. `lib/include/params.
 | `ADC108S102_Motor_CS` (Motor-ADC IC10) | 30 |
 | 74HC138-Decoder `SPI2_DEC_A/B/C` | 31 / 32 / 33 |
 
-Der Decoder-Adresse 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow-Maus, Adresse 7 keinen Baustein.
+Die Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow-Maus, Adresse 7 keinen Baustein.
 
 ### PWM und Spezialpins
 
@@ -67,10 +128,10 @@ Der Decoder-Adresse 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow-
 | `Serial6` (`UART_SUBCPU`) | 24/25 | Sub-CPU |
 | `Serial7` (`UART_CAM2`) | 28/29 | Kamera 2 (OpenMV) |
 
-
 ## Busse und Adressen (ESP32-S3)
+
 - `Wire` (`I2C_BNO`, mit `I2C_BUS_HZ 1000000` = 1 MHz — das Datenblatt des BNO055 empfiehlt eigentlich 400 kHz, siehe `Zykluszeit_Analyse.md` im Repo): **BNO055** (0x28) und die vier **XM125**-Radar-Sensoren (0x52–0x55)
-- Das **SwitchBoard** (0x26/0x27) hängt am gleichen Bus wie Radar und BNO — der ESP32 *kann* es mitlesen (`readSwitchboard()`), hat es aber per Default abgeschaltet (siehe [Schalter und Taster](teensy.md#schalter-taster-startrcj-switchboard-fancybtn))
+- Das **SwitchBoard** (0x26/0x27) hängt am gleichen Bus wie Radar und BNO — der ESP32 *kann* es mitlesen (`readSwitchboard()`), hat es aber per Default abgeschaltet (siehe [Schalter & Taster](buttons.md))
 - Serielle `DataSync`-Strecke zum Teensy (siehe [Architektur](../architektur.md))
 
 ### I2C-Adressen gesamt
@@ -91,21 +152,3 @@ Der Decoder-Adresse 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow-
 | XM125 rechts (`RadarRe`) | 0x54 | Wire | ESP32 |
 | XM125 hinten (`RadarHi`) | 0x53 | Wire | ESP32 |
 | XM125 links (`RadarLi`) | 0x52 | Wire | ESP32 |
-
-
-## SensorGuard-Budgets
-Siehe [Architektur](../architektur.md#sensorguard-zeitbudgets-statt-blockaden) für den Mechanismus. Die Budgets je Sensor (µs):
-
-| Board | Sensor | Budget | Guard |
-|---|---|---|---|
-| Teensy | IR-Ring | 2500 | `gIR` → `SB_T_IR` |
-| Teensy | Linien | 2500 | `gLine` → `SB_T_LINE` |
-| Teensy | Expander | 2500 | `gExp` → `SB_T_EXP` |
-| Teensy | INA219 | 4000 | `gIna` → `SB_T_INA` |
-| ESP32 | Radar (je Sensor) | 3000 | `SB_ESP_RADAR0…3` |
-| ESP32 | BNO055 | 3000 | `gBNO` → `SB_ESP_BNO` |
-| ESP32 | SwitchBoard | 3000 | `gSW` → `SB_ESP_SWITCH` |
-| ESP32 | ESP-NOW-Link | 4000 | `gLink` → `SB_ESP_LINK` |
-
-3 Fehlzyklen in Folge → nur der Verursacher wird abgeschaltet; Wiederanlauf nach `SG_RETRY_MS` = 2000 ms, verdoppelnd bis `SG_RETRY_MAX_MS` = 30000 ms. Im Spiel lässt sich die Suche nach abgeschalteten Sensoren sperren (`setSensorProbes(false)` bzw. `setProbesAllowed(false)`). Die Masken landen in `sensorMask` (PDS-Kanal 27) und `sensorMaskEsp` (Kanal 28, aus der DataSync).
-

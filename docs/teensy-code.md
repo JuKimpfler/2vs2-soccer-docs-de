@@ -206,7 +206,7 @@ Im PlatformIO-Sidebar erscheinen zusätzlich Custom Targets für Build + BT-Uplo
 
 - `delay(debugTimeout)` ist im Init auf 0 gesetzt (`setDebugTimeout(0)`) — im Spielbetrieb blockiert nichts; für Tests per `setDebugTimeout()` einstellbar.
 - `readUS()` auskommentiert → alle `giveUS_*()` liefern 0.
-- IR-Rohdaten-Ausgabe per `#if false` deaktiviert; die Distanz-Umrechnung existiert (`xAusY`/LUT), siehe [Sensor-Libraries](sensoren/teensy.md#ir-ring-libirir_ringh).
+- IR-Rohdaten-Ausgabe per `#if false` deaktiviert; die Distanz-Umrechnung existiert (`xAusY`/LUT), siehe [Sensor-Libraries](sensoren/ir-ring.md).
 - Regler werden mit `new` angelegt und nie freigegeben.
 - `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` werden nirgends ausgewertet; der Dribbler wird in `updateMotors()` nicht angesteuert.
 - `src/Test-Controller.cpp` ist in diesem Zustand nicht übersetzbar (ruft nicht existierende Funktionen auf).

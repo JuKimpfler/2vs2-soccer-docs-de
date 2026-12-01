@@ -101,7 +101,7 @@ Interessant an dieser Struktur:
   - `isCon` = Verbindung zum Sensor steht,
   - `Time` = Zeitstempel der Messung (Basis für den Alters-/Certainty-Abfall).
 - **Sensorreihenfolge:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x54), `RadarHi = 2` (0x53), `RadarLi = 3` (0x52) — vorne/rechts/hinten/links.
-- Ein ausführliches Unterkapitel zum XM125-Treiber und zur Radar-Anbindung: [Sensor-Libraries](sensoren/esp32.md#radararray-xm125-libradararray-libxm125-auf-dem-esp32).
+- Ein ausführliches Unterkapitel zum XM125-Treiber und zur Radar-Anbindung: [Sensor-Libraries](sensoren/radar.md).
 
 ## Positionsbestimmung (systemlib auf dem ESP32)
 
@@ -124,7 +124,7 @@ Alle Parameter und Details: [lib/systemlib/systemlib.md](https://git.markdorf-ro
 
 ## SwitchBoard, Buzzer, Schalter
 
-- `SW_Bits` in der `DataSync` **kann** auf dem ESP32 gefüllt werden: `readSwitchboard()` liest die Expander des SwitchBoards (IC1/IC2, Adressen 0x26/0x27, Drossel `SW_READ_PERIOD_MS`, Guard `gSW`, Fehlerzähler bis `SW_FAIL_LIMIT`) und verpackt die Bytes als `swByte | btnByte<<8 | valid<<16`. **Default ist das aber abgeschaltet** (`SYS_EN_SWITCHBOARD = 0` auf dem ESP, `SYS_SWITCHBOARD_ON_ESP = 0` auf dem Teensy) — standardmäßig liest der Teensy das SwitchBoard selbst über `Wire1`. Details: [Sensor-Libraries](sensoren/teensy.md#schalter-taster-startrcj-switchboard-fancybtn).
+- `SW_Bits` in der `DataSync` **kann** auf dem ESP32 gefüllt werden: `readSwitchboard()` liest die Expander des SwitchBoards (IC1/IC2, Adressen 0x26/0x27, Drossel `SW_READ_PERIOD_MS`, Guard `gSW`, Fehlerzähler bis `SW_FAIL_LIMIT`) und verpackt die Bytes als `swByte | btnByte<<8 | valid<<16`. **Default ist das aber abgeschaltet** (`SYS_EN_SWITCHBOARD = 0` auf dem ESP, `SYS_SWITCHBOARD_ON_ESP = 0` auf dem Teensy) — standardmäßig liest der Teensy das SwitchBoard selbst über `Wire1`. Details: [Sensor-Libraries](sensoren/buttons.md).
 - **Buzzer (Pin 2):** Piep nach erfolgreicher Initialisierung; über `AmazingMusic` sind weitere Töne möglich.
 - **Schalter (Pin 3):** direkter Eingang am XIAO.
 
