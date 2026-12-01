@@ -130,7 +130,7 @@ Die Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow
 
 ## Busse und Adressen (ESP32-S3)
 
-- `Wire` (`I2C_BNO`, mit `I2C_BUS_HZ 1000000` = 1 MHz — das Datenblatt des BNO055 empfiehlt eigentlich 400 kHz, siehe `Zykluszeit_Analyse.md` im Repo): **BNO055** (0x28) und die vier **XM125**-Radar-Sensoren (0x52–0x55)
+- `Wire` (`I2C_BNO`, mit `I2C_BUS_HZ 1000000` = 1 MHz — das Datenblatt des BNO055 empfiehlt eigentlich 400 kHz): **BNO055** (0x28) und die vier **XM125**-Radar-Sensoren (0x52–0x55)
 - Das **SwitchBoard** (0x26/0x27) hängt am gleichen Bus wie Radar und BNO — der ESP32 *kann* es mitlesen (`readSwitchboard()`), hat es aber per Default abgeschaltet (siehe [Schalter & Taster](buttons.md))
 - Serielle `DataSync`-Strecke zum Teensy (siehe [Architektur](../architektur.md))
 
