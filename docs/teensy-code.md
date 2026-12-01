@@ -94,13 +94,19 @@ void loop() {
 
 ### `readSensors()` — Ablauf pro Zyklus
 
-1. Zykluszeit erfassen (`cycleTime`, `cycleTime_us`)
-2. `delay(debugTimeout)` — **blockierende Pause**, Default 5 ms (bekannte Baustelle: begrenzt die Zykluszeit hart auf ≥ 5 ms)
-3. `readBNO()`, `Radar.update()`, `calculatePosition()` (`readIR()`/`readUS()` sind derzeit auskommentiert)
-4. `readExpanders()` (Schalter + Taster)
-5. Akku-/Motorwerte nachführen (auf 10 Hz gedrosselt) und `PDS.update()` — bedingungslos, damit die Verbindung nach Aussetzern nicht stirbt
-6. `updateHeadingController()`
-7. `updateMotors()`
+1. Zykluszeit erfassen (`cycleTime`, `cycleTime_us`); `guards.endCycle()` — bei > `CYCLE_WARN_US` (10000 µs) schaltet der SensorGuard den Verursacher ab
+2. `delay(debugTimeout)` — blockierende Pause, **im Init auf 0 gesetzt** (`setDebugTimeout(0)`); nur für Tests interessant
+3. `Cam1.Update(BNO_OrbitDir)` / `Cam2.Update(...)` (< 1 µs) — Tor-Bearing der OpenMV-Kameras
+4. `readIR()` (≈ 260 µs) — IR-Ring lesen, Ballwinkel ins Feld-KS drehen, Distanz per LUT umrechnen
+5. `updateArray()` (< 1 µs), `updateLine()` (≈ 250 µs) — Linien-ADCs → LineDetector
+6. `readExpanders()` (≈ 200 µs) — Schalter/Taster/Start/RCJ, I2C-Zugriff im 50-ms-Takt
+7. `datasync.update()` (2–4 µs) — **Position/Heading vom ESP32 übernehmen**, `Motor_Speed*` = gemessene Drehzahlen
+8. `updateBallPath()` (A*-Pfadlänge zum Ball), Ballposition/`hasBall`, `updateTeamBall()` (eigener Ball, sonst Partner)
+9. Akku-/Leistungswerte (Spielmodus 10 Hz); im Test-Modus zusätzlich die PDS-Telemetrie
+10. `updateHeadingController()` → `updateMotors()` (70–160 µs) → `kickUpdate(100)` — pflegt den 100-ms-Kicker-Impuls und setzt das Ausgangspin zuverlässig zurück
+11. `BNO_Calib`-Flag nach 200 ms zurücksetzen
+
+Alle Sensoren und ihre Anbindung im Detail: [Sensor-Libraries](sensoren.md).
 
 ### Hardware-Schalter (`SYS_EN_*` in `params.h`)
 
@@ -120,20 +126,20 @@ Jede Platine/jeder Sensor lässt sich per Flag abschalten (`1` = an, Default). A
 `setupHeadingController(bool useADRC)` legt einen der beiden Regler an; die restliche API bleibt gleich:
 
 - **ADRC (Default):** Ordnung `SECOND`, Bandbreite `wc = 15`, Beobachter `wo = 80` (≈ 5× `wc`), Streckenverstärkung `b0 = 8` (grobe Schätzung → per Test anpassen), Winkelmodus (kürzester Drehweg), `outputRateLimit = 6` für sanften Anlauf.
-- **PID:** `Kp/Ki/Kd = 2.0/0.5/0.05`, D-Anteil gefiltert (`Tf = 0.02`), `sampleHoldDerivative` — der D-Anteil wird nur bei einem neuen Heading-Wert vom ESP neu berechnet, weil die Messrate unter der Reglerrate liegt.
+- **PID:** `Kp/Ki/Kd = 0.2/0/0.016` (Defaults am HEAD), D-Anteil gefiltert, `sampleHoldDerivative` — der D-Anteil wird nur bei einem neuen Heading-Wert vom ESP neu berechnet, weil die Messrate unter der Reglerrate liegt.
 
 Der Regler rechnet intern im Bogenmaß; `setHeading()` erwartet den Sollwert deshalb in Radiant.
 
-### Position aus den Radarwerten
+### Position — kommt vom ESP32
 
-`calculatePosition()` läuft in `readSensors()` und schreibt das Ergebnis nach `Position`:
+Der Teensy rechnet die Position **nicht** selbst: Nach `datasync.update()` übernimmt `readSensors()` sie aus der `DataSync` — der ESP32 fusioniert dort Odometrie + Radar (1D-Kalman je Achse). Details: [ESP32-Code](esp32-code.md#positionsbestimmung-systemlib-auf-dem-esp32) und [Sensor-Libraries](sensoren.md#wo-die-sensordaten-landen-positionsfusion-auf-dem-esp32).
 
 ```cpp
-PositionData p = sys.givePosition();   // X, Y [cm], Certainty 0..1, AtGoal
+PositionData p = sys.givePosition();   // X, Y [cm], Certainty 0..1, AtGoal, XValid/YValid
 if (p.Certainty > 0.5f) { /* Position ist belastbar */ }
 ```
 
-Je Achse arbeiten zwei gegenüberliegende Sensoren zusammen (X aus `RadarLi`/`RadarRe`, Y aus `RadarHi`/`RadarVo`): ihre Summe muss der Feldspanne entsprechen. Einzelprüfung → Blindbereich an der Wand → Paarprüfung (Summe zu klein: Hindernis gesehen, der längere Weg gewinnt; zu groß: Mehrwegecho, der kürzere gewinnt). Vor einem Tor wird die Y-Achse um die Tortiefe korrigiert (im ±12 cm-Band der Torkante geblendet, `Certainty` dort auf 0,5). Details, Parameter und die `Certainty`-Stufen: [systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md).
+**BNO_Valid:** Fehlt das BNO-Bit (`SB_ESP_BNO`) in der `Sensor_Mask` der DataSync, gibt der Heading-Regler 0 aus — die Motoren bleiben an, die Translation läuft weiter. Nach Rückkehr des BNO setzt `resetHeadingController()` den Regler zurück.
 
 ### Bewegungsfunktionen — die Fahr-API
 
@@ -198,9 +204,9 @@ Im PlatformIO-Sidebar erscheinen zusätzlich Custom Targets für Build + BT-Uplo
 
 ## Bekannte Baustellen (aus `systemlib.md`)
 
-- `delay(debugTimeout)` (5 ms) in `readSensors()` begrenzt die Zykluszeit hart.
+- `delay(debugTimeout)` ist im Init auf 0 gesetzt (`setDebugTimeout(0)`) — im Spielbetrieb blockiert nichts; für Tests per `setDebugTimeout()` einstellbar.
 - `readUS()` auskommentiert → alle `giveUS_*()` liefern 0.
-- IR-Rohdaten per `#if false` deaktiviert; `IR_Distance = IR_rawDistance` — Umrechnung fehlt noch.
+- IR-Rohdaten-Ausgabe per `#if false` deaktiviert; die Distanz-Umrechnung existiert (`xAusY`/LUT), siehe [Sensor-Libraries](sensoren.md#ir-ring-libirir_ringh).
 - Regler werden mit `new` angelegt und nie freigegeben.
 - `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` werden nirgends ausgewertet; der Dribbler wird in `updateMotors()` nicht angesteuert.
 - `src/Test-Controller.cpp` ist in diesem Zustand nicht übersetzbar (ruft nicht existierende Funktionen auf).

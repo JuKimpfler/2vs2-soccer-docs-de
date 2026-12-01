@@ -19,7 +19,7 @@ Beschreibung strikt nach dem Code der beiden Repos [teensy_code](https://git.mar
                                          ESP32 des Partnerroboters
 ```
 
-- Der **ESP32-S3** misst Heading (BNO055) und die 4 Wandabstände (XM125-Radar) und berechnet daraus die Feldposition (`calculatePosition()`). Er liest außerdem das SwitchBoard und betreibt die Funkstrecke zum Partnerroboter.
+- Der **ESP32-S3** misst Heading (BNO055) und die 4 Wandabstände (XM125-Radar) und **fusioniert daraus mit der Odometrie (gemessene Raddrehzahlen) die Feldposition** — 1D-Kalman je Achse (`calculatePosition()`). Er betreibt die Funkstrecke zum Partnerroboter.
 - Der **Teensy 4.0** bekommt Position und Heading vom ESP32, liest IR-Ring und Linien, regelt den Heading mit ADRC/PID, steuert die Antriebe und spielt die Taktik inklusive A*-Pathfinding und Schuss.
 - Die **beiden Roboter** des Teams tauschen über die ESP-NOW-Brücke (`esp_link`) Positionen, Ball, `hasBall`, Akkuspannung und Strategie aus.
 
@@ -50,7 +50,7 @@ Switch  ──┘                       │ DataSync (seriell)
 
 | Feld | Inhalt |
 |---|---|
-| `PositionX`, `PositionY` | Feldposition [cm] aus den Radarwerten |
+| `PositionX`, `PositionY` | Feldposition [cm], auf dem ESP32 aus Odometrie + Radar fusioniert (1D-Kalman) |
 | `Position_Cert` | Plausibilität der Position (0…1) |
 | `Position_AtGoal`, `Position_XVal`, `Position_YVal` | Torkorrektur gültig / Achse gültig |
 | `BNO_Heading` | Heading in Grad (±180, mit Nachkommastellen) |
@@ -63,7 +63,7 @@ Switch  ──┘                       │ DataSync (seriell)
 
 | Feld | Inhalt |
 |---|---|
-| `Motor_SpeedVL/VR/HL/HR` | Sollgeschwindigkeiten der vier Räder |
+| `Motor_SpeedVL/VR/HL/HR` | **gemessene** Drehzahlen der vier Räder (`Speed_real`) — gehen auf dem ESP32 in die Positionsfusion ein |
 | `BallPositionX`, `BallPositionY` | Ballposition im Feld (aus dem IR-Ring) |
 | `hasBall` | Ball in der Fangzone (LDR) |
 | `Strategie` | aktuelle Strategie |
