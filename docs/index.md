@@ -11,9 +11,10 @@ Wir spielen beim RoboCupJunior in der Liga **Soccer 2v2 Lightweight**. Diese Dok
 
 ## Kapitel
 
-- [Architektur](architektur.md) — echte Datenwege: Teensy ↔ ESP32 (seriell, `DataSync`) und ESP32 ↔ ESP32 (ESP-NOW)
-- [Teensy-Code](teensy-code.md) — Taktikprogramm, `systemlib`, PlatformIO-Konfiguration
-- [ESP32-Code](esp32-code.md) — `Main.cpp`, Positionsbestimmung aus Radar, `esp_link`
+- [Architektur](architektur.md) — echte Datenwege: Teensy ↔ ESP32 (seriell, `DataSync`) und ESP32 ↔ ESP32 (ESP-NOW), SensorGuard, Zeitkonstanten
+- [Teensy-Code](teensy-code.md) — `systemlib`, PlatformIO-Konfiguration, CPU-Takt, PDS-Telemetrie, CI, Bewegungs-API
+- [Teensy-Taktik](teensy-taktik.md) — das Spielprogramm im Detail: Weltbild, Linien-Guards, Ballannäherung, Angriff, Zustandsautomat
+- [ESP32-Code](esp32-code.md) — `Main.cpp`, Positionsbestimmung aus Radar, `RadarArray`, `esp_link`
 
 ## Wichtigste Quellen im Code
 

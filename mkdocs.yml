@@ -34,4 +34,5 @@ nav:
   - Start: index.md
   - Architektur: architektur.md
   - Teensy-Code: teensy-code.md
+  - Teensy-Taktik: teensy-taktik.md
   - ESP32-Code: esp32-code.md

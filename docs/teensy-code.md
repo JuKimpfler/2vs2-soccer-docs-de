@@ -2,105 +2,189 @@
 
 Repo: [koalas/2vs2_soccer/teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) (Branch `master`)
 
-PlatformIO-Projekt für den **Teensy 4.0**.
+PlatformIO-Projekt für den **Teensy 4.0**. Dieses Kapitel deckt Projektstruktur, Build-System, CI und die `systemlib` ab. Die Taktik selbst ist im eigenen Kapitel [Teensy-Taktik im Detail](teensy-taktik.md) beschrieben.
 
 ## Repo-Struktur
 
 ```
-src/                    aktuelles Programm (hier darf nur EIN Sketch liegen)
-lib/                    Bibliotheken (werden automatisch mitgebaut)
+src/                    aktuelles Programm (hier darf nur EIN Sketch liegen —
+                        zwei gleichzeitig geben einen Linkerfehler, setup mehrfach definiert)
+lib/                    Bibliotheken (alles unter lib/ baut PlatformIO automatisch mit)
 test/                   Tests
 docs/                   Doku-Dateien im Repo (u. a. PDS-Kanalbelegung)
 tools/                  Hilfsskripte (z. B. sync_pds.py)
 pcbs/                   Bezüge zu den Platinen
 platformio.ini          PlatformIO-Konfiguration
 extra_script.py         registriert Custom Targets (Build+BT-Upload Node1/2/beide)
+.gitlab-ci.yml          CI: Firmware-Build + cppcheck
 ```
 
 ## PlatformIO-Konfiguration (`platformio.ini`)
 
-- Board `teensy40`, Upload über `teensy-cli`, Monitor mit 250 000 Baud
-- `board_build.f_cpu = 600000000L` — 600 MHz sind die Nennfrequenz des i.MX RT1062. Übertaktbar auf 720–1008 MHz; **912 MHz** ist der höchste im Team nachgewiesene Takt (Pathfinding-Messreihe), wird aber im Spiel dauerhaft ~80 °C warm — sonst 816 MHz oder Kühlkörper. Die Chiptemperatur steht in PDS-Kanal 6 (`CPU_Temp`).
-- PDS-Telemetrie: Kanäle 0–139 sind durch `systemlib::setupPDS()` fest vergeben, der Sketch bekommt Kanäle ab `PDS_AUTO_CHANNEL_BASE=140`
-- Debug-UART: `UART_DBG=Serial1` (DBG-INTERCON auf Teensy 0/1, Main V2.0)
-- Zwei Build-Modi: **Game** (keine Debug-Signale, laufzeitoptimiert) und **Test** (mit PDS/seriellen Ausgaben, kann Laufzeit kosten) — umgeschaltet per `-DPDS_Mode`
-- Versionierung per `BUILD_DATE`/`BUILD_TIME`/`BUILD_VERSION`
+| Einstellung | Wert | Bedeutung |
+|---|---|---|
+| Board | `teensy40` | Teensy 4.0 |
+| Upload | `teensy-cli` | Flashen über die Teensy-CLI |
+| Monitor | 250 000 Baud | serielle Ausgabe |
+| `board_build.f_cpu` | `600000000L` | CPU-Takt, siehe unten |
+| `lib_deps` | Adafruit SSD1306, Adafruit GFX | Display-Anbindung |
 
-## Hauptprogramm: `src/claudeTactic_Standard_NoDribbler.cpp`
+### CPU-Takt
 
-Standardtaktik **ohne Dribbler** (die Dribbler-Variante ist bis auf `TACTIC_USE_DRIBBLER` identisch — Änderungen immer in beiden Dateien nachziehen). Zum Flashen in `src/` kopieren; dort darf nur ein Sketch liegen.
+600 MHz ist die Nennfrequenz des i.MX RT1062; alles darüber ist Übertakten. Der Teensy-Core hebt dafür die Kernspannung an (816 MHz = 1,425 V, 912 MHz = 1,525 V, 1008 MHz = 1,575 V; NXP empfiehlt max. 1,3 V). Wählbar: 600 / 720 / 816 / 912 / 960 / 1008 MHz.
 
-### Ablauf pro `loop()`-Zyklus
+- **912 MHz** ist der höchste Takt mit Nachweis im Team (Pathfinding-Messreihe) — stößt `CPU_Temp` im Spiel aber dauerhaft an ~80 °C.
+- Sonst: 816 MHz nehmen oder Kühlkörper aufkleben; 960/1008 MHz nur mit Kühlkörper.
+- Bei 85/90 °C löst der Core Alarm aus bzw. hält an.
+- Die Chiptemperatur steht in **PDS-Kanal 6 (`CPU_Temp`)**.
+
+### Build-Flags (Auswahl)
+
+| Flag | Bedeutung |
+|---|---|
+| `BUILD_DATE`/`BUILD_TIME`/`BUILD_VERSION` | Versionierungsvariablen |
+| `-O2` | Optimierungsstufe 2 |
+| `-Wall` | Warnungen einschalten |
+| `ACTIVE_CHANNELS=200` | PDS-Kanäle mit Namen/Bindung (≤ `MAX_FLOATS=200`) |
+| `PDS_AUTO_CHANNEL_BASE=140` | Kanäle 0–139 gehören `systemlib::setupPDS()`, der Sketch bekommt ab 140 automatisch welche. Ohne das Flag würde der Sketch die Systemkanäle überschreiben; ein zu kleiner Wert bricht den Build ab (`static_assert` in `setupPDS()`) |
+| `UART_DBG=Serial1` | Debug-UART: Main V2.0 führt den DBG-INTERCON auf Teensy 0/1 = Serial1. Muss im Ini stehen, weil `params_PDS.h` `enum.h` nicht sieht |
+| `PDS_MAX_UNITS=64` | `setupPDS()` vergibt allein 30 Einheiten; 64 Einträge kosten 576 Byte RAM, ohne Reserve verwirft `PDS.setUnit()` die Einheit nur |
+| `PDS_Mode` | **D_Mode_Game** (Build ohne Debug-Signale, laufzeitoptimiert) oder **D_Mode_Test** (mit PDS/seriellen Ausgaben, kann verzögerte Laufzeit haben) |
+
+### PDS-Telemetrie
+
+- Die PDS-Bibliothek (Telemetrie/Fernsteuerung) liegt in `lib/PDS` und ist eine Kopie aus dem Repo `Robotic_PDS`; aktualisiert wird sie mit `python tools/sync_pds.py`.
+- Kanalbelegung: `docs/PDS_Belegung.md` im Repo; Kanalplan: `lib/PDS/pds_channels.h`.
+- Optional abschaltbare Feinstellungen (auskommentiert im Ini): Deskriptor-Wiederholung, Event-Queue, Firmware-Version für die GUI, GUI-Einstellungen, Blockierfreiheit (`PDS_UPDATE_BUDGET_US`, `PDS_UPDATE_PANIC_US`, RX-Byte-Budget).
+
+## `systemlib` — die Hauptbibliothek
+
+`systemlib` ist die **einzige Bibliothek, die das Hauptprogramm einbinden muss**. Sie legt alle Sensor- und Aktor-Instanzen an, initialisiert sie, liest sie zyklisch aus und stellt die Werte über `give*()`/`set*()`-Funktionen bereit. Die Taktik arbeitet ausschließlich gegen diese Schnittstelle, nicht gegen die Treiber.
+
+Die ausführliche Doku liegt im Repo selbst:
+
+- [lib/systemlib/systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md) — Instanzen, Konfiguration, Regler, `readSensors()`-Ablauf, Radar, Position, MotorData, API, bekannte Baustellen
+- [lib/systemlib/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) — komplette Fahr-API
+- [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — Konventionen
+
+### Grundgerüst im Sketch
 
 ```cpp
-sys.readSensors();   // Sensoren + Regler + Motoren + Debug (aus systemlib)
-worldUpdate();       // Weltmodell füllen (Position, Ball, Linien, ...)
-kickerUpdate();      // Kicker-/Dribbler-Nachladen
-debugPrint();        // optional: Statuszeile alle 200 ms (TACTIC_DEBUG=1)
+#include <systemlib.h>
 
-// 1. STOP   kein Start (RCJ-Modul/Startschalter) -> alles anhalten
-// 2. LINIE  Liniensensor sieht Weiss -> alles überstimmen, von der Linie weg
-// 3. TOR    hasBall -> Richtung Tor, ausrichten, schiessen
-// 4. BALL   Ball gesehen -> anfahren (A* bzw. Umkreisen)
-// 5. SUCHE  kein Ball -> Warteposition (HOME_X/HOME_Y)
+systemlib sys;
+
+void setup() {
+    sys.initialize();
+}
+
+void loop() {
+    sys.readSensors();          // Sensoren + Regler + Motoren + Debug
+
+    sys.setHeading(0.0f);       // Sollrichtung [rad]
+    float u = sys.giveHeadingController();
+
+    MotorData m = sys.giveMotorData(MotorVL_ID);
+    m.Speed  = 50;              // 0..100 %
+    m.Dir    = true;
+    m.Enable = true;
+    sys.setMotorData(m);
+}
 ```
 
-### Ballanfahrt (`goForBall`)
+### `readSensors()` — Ablauf pro Zyklus
 
-- **Ball weit weg** (und Position + Ballposition gültig): A*-Pathfinding (`pathTo` → `moveToPointAvoid` in `systemlib`) zu einem Punkt **hinter** dem Ball, der dabei als Hindernis gesetzt ist.
-- **Ball nah** (Hysterese: rein bei 38 cm, raus bei 50 cm): Umkreisen und Aufnehmen direkt nach dem IR-Winkel — funktioniert auch ganz ohne Position.
-- Die Umkreisungsseite wird festgehalten, wenn der Roboter *vor* dem Ball steht; gefahren wird dann auf der Seite der Feldmitte, damit ein angestoßener Ball nach außen rollt.
-- Ohne Dribbler wird schon beim Aufnehmen Richtung Tor geschaut (`pref`), weil geschoben nur geradeaus werden kann.
+1. Zykluszeit erfassen (`cycleTime`, `cycleTime_us`)
+2. `delay(debugTimeout)` — **blockierende Pause**, Default 5 ms (bekannte Baustelle: begrenzt die Zykluszeit hart auf ≥ 5 ms)
+3. `readBNO()`, `Radar.update()`, `calculatePosition()` (`readIR()`/`readUS()` sind derzeit auskommentiert)
+4. `readExpanders()` (Schalter + Taster)
+5. Akku-/Motorwerte nachführen (auf 10 Hz gedrosselt) und `PDS.update()` — bedingungslos, damit die Verbindung nach Aussetzern nicht stirbt
+6. `updateHeadingController()`
+7. `updateMotors()`
 
-### Toranfahrt (`attack`)
+### Hardware-Schalter (`SYS_EN_*` in `params.h`)
 
-- Mit Ball zum Tor fahren, Dribbler an, `aimHeading` begrenzt die Verdrehung zum Tor (`AIM_MAX_DEG`).
-- Geschossen wird, wenn `shotOnGoal()` einen Treffer zwischen den Pfosten (mit `KICK_GOAL_MARGIN_CM` Abstand) berechnet, der Heading stimmt und der Ball näher als `KICK_RANGE_CM` an der Torlinie ist.
-- Ohne Position: blind geradeaus Richtung Gegnertor, nach `BLIND_KICK_MS` schießen.
-- Blockiert der Ball länger als `ATTACK_TIMEOUT_MS`, wird trotzdem geschossen, sobald die Schussrichtung grob aufs Tor zeigt.
+Jede Platine/jeder Sensor lässt sich per Flag abschalten (`1` = an, Default). Abgeschaltet wird weder eingerichtet noch gelesen, die Werte bleiben 0. Überschreibbar per `build_flags`, z. B. `-DSYS_EN_RADAR=0`:
 
-### Linienbehandlung
+| Flag | Betrifft | Abgeschaltet |
+|---|---|---|
+| `SYS_EN_BNO` | BNO055 | Heading bleibt 0 |
+| `SYS_EN_RADAR` | 4x XM125 | spart mehrere Sekunden Start; Position nur aus Odometrie |
+| `SYS_EN_LINE` | 6x Linien-ADC | keine Linie erkannt, `giveADC()` = 0 |
+| `SYS_EN_POWER` | INA219 Akku/Motor | Spannungen/Strome = 0 |
+| `SYS_EN_SWITCHBOARD` | SW_EXP, Button_EXP | Schalter/Taster/Start/RCJ = false |
+| `SYS_EN_MOTORS` | Motor12/34_EXP, ADC_Motor | `updateMotors()` tut nichts, PWM bleibt 0 |
 
-- **Weiche Grenze** (`fieldGuard`): Zielpunkte werden ins erlaubte Feld gezogen, direkte Fahrten zur Linie werden abgebremst. Die Robotermitte bleibt innerhalb der Linie (`SOFT_MARGIN`) und außerhalb beider Strafräume (80 × 25 cm) — „out of bounds“ kostet sonst 1 Minute.
-- **Harte Grenze** (`lineGuard`): sieht ein Liniensensor Weiß (48 Sensoren im 7,5°-Raster), wird *alles* überstimmt und mit `LINE_ESCAPE_SPEED` von der Linie wegefahren, `LINE_CLEAR_MS` lang nachhallend. Ein Sensor, der länger als `LINE_STUCK_MS` dauernd Weiß meldet, wird ignoriert.
+### Heading-Regler (ADRC/PID)
 
-### Einstellungen
+`setupHeadingController(bool useADRC)` legt einen der beiden Regler an; die restliche API bleibt gleich:
 
-Alle Stellschrauben liegen im Namespace `cfg` am Dateianfang, gruppiert nach Feld (182 × 243 cm, Tore 60 cm, Strafräume), Liniensensoren, IR-Ring (`IR_ANGLE_SIGN`, `IR_DIST_TO_CM`, …), Kicker/Dribbler (`KICK_PULSE_MS`, `KICK_COOLDOWN_MS`, …), Fahren (Geschwindigkeiten, Hysteresen) und Warteposition. Der Kommentarblock im Dateikopf listet die Prüfpunkte vor dem ersten Spiel (Vorzeichen von IR-Winkel/Liniensensoren, `KICK_PULSE_MS`, …).
+- **ADRC (Default):** Ordnung `SECOND`, Bandbreite `wc = 15`, Beobachter `wo = 80` (≈ 5× `wc`), Streckenverstärkung `b0 = 8` (grobe Schätzung → per Test anpassen), Winkelmodus (kürzester Drehweg), `outputRateLimit = 6` für sanften Anlauf.
+- **PID:** `Kp/Ki/Kd = 2.0/0.5/0.05`, D-Anteil gefiltert (`Tf = 0.02`), `sampleHoldDerivative` — der D-Anteil wird nur bei einem neuen Heading-Wert vom ESP neu berechnet, weil die Messrate unter der Reglerrate liegt.
 
-### Winkelkonvention
+Der Regler rechnet intern im Bogenmaß; `setHeading()` erwartet den Sollwert deshalb in Radiant.
 
-Grad, **0 = Richtung gegnerisches Tor (+Y)**, positiv = gegen den Uhrzeigersinn (links) — die Konvention von `systemlib::moveToPoint()`.
+### Position aus den Radarwerten
 
-## `systemlib` (Hauptbibliothek)
+`calculatePosition()` läuft in `readSensors()` und schreibt das Ergebnis nach `Position`:
 
-Die Taktik arbeitet ausschließlich gegen `systemlib` — sie legt alle Sensor-/Aktor-Instanzen an, initialisiert und liest sie zyklisch. Die ausführliche Doku liegt im Repo:
+```cpp
+PositionData p = sys.givePosition();   // X, Y [cm], Certainty 0..1, AtGoal
+if (p.Certainty > 0.5f) { /* Position ist belastbar */ }
+```
 
-- [lib/systemlib/systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md) — Instanzen (I2C-Busse, Expander, ADCs), Heading-Regler (ADRC/PID), `readSensors()`-Ablauf, MotorData, API-Übersicht, bekannte Baustellen
-- [lib/systemlib/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) — Fahr-/Bewegungs-API
-- [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — Konventionen: Sublibs haben genau zwei Dateien, `give`/`set`-Funktionen; Parameter in `lib/include/`
+Je Achse arbeiten zwei gegenüberliegende Sensoren zusammen (X aus `RadarLi`/`RadarRe`, Y aus `RadarHi`/`RadarVo`): ihre Summe muss der Feldspanne entsprechen. Einzelprüfung → Blindbereich an der Wand → Paarprüfung (Summe zu klein: Hindernis gesehen, der längere Weg gewinnt; zu groß: Mehrwegecho, der kürzere gewinnt). Vor einem Tor wird die Y-Achse um die Tortiefe korrigiert (im ±12 cm-Band der Torkante geblendet, `Certainty` dort auf 0,5). Details, Parameter und die `Certainty`-Stufen: [systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md).
 
-Kurzüberblick der an `systemlib` hängenden Bibliotheken (aus dem Repo-Baum):
+### Bewegungsfunktionen — die Fahr-API
+
+Die Schichten bauen aufeinander auf (Details inkl. aller Parameter: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md)):
+
+```
+moveToPointAvoid()      Pfadplanung: A* um Ball und Partner herum
+        │  erzeugt Wegpunkte
+        ▼
+Punkt-Array             setPointArray / startArray / updateArray ...
+        │  fährt Punkt für Punkt, schaltet weiter
+        ▼
+moveToPoint()           ein Ziel, Speed-Pattern, Zielkreis, Winkel
+        │
+        ▼
+setOmniWheelDir()       Richtung + Speed + Drehung → 4 Motoren
+```
+
+- **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel)`** — fährt zum Punkt und dreht dabei auf den Andrehwinkel. Der Speed folgt einem von **19 Speed-Patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); der Zielkreis (`MOVE_ARRIVE_CM`, 4 cm) gilt als angekommen, darunter gilt eine Hysterese von 3 cm, der Anlauf ist auf 600 %/s begrenzt. Jeden Zyklus aufrufen.
+- **Punkt-Array (Routen)** — Liste von `ArrayPoint`s (eigenes Ziel, eigener Winkel, eigenes Pattern, `HoldMs`, optional Durchfahrpunkt `PassCm`). Zustände: `Idle → Running → Finished` (sowie `Paused`); Weiterschalten bei Zielkreis + Winkeltoleranz (5°) + Wartezeit.
+- **`moveToPointAvoid(X, Y, Pattern, Max, Min, Winkel)`** — A* plant auf einem Raster von **90 × 120 Zellen (≈ 2 cm je Zelle)** um Ball und Partner; der Zellpfad wird zu freien Geraden vereinfacht, Zwischenpunkte werden durchfahren, nur das letzte Teilstück fährt das Pattern mit Zielkreis. Neuplanung bei Zielwechsel, Hindernisbewegung > 8 cm oder alle 300 ms; scheitert die Planung, wird ohne Ball, dann ohne Hindernisse und schließlich je `PF_FALLBACK_DIRECT` geradeaus gefahren oder gestanden.
+- Rechenzeit des A* (Teensy, 912 MHz, `-O2`): 50 % der Suchen ≤ 1 ms, 90 % ≤ 6 ms, 99 % ≤ 18 ms, Maximum 35 ms; bei 600 MHz grob das 1,5-Fache.
+- `resetMoveProfile()` / `resetArray()` / `resetPathPlan()` setzen Fahrprofil, Punkt-Array bzw. alles zurück — **bei jedem Moduswechsel `resetPathPlan()` aufrufen**.
+- Wichtig: `systemlib::readSensors()` ruft `updateArray()` auf. Läuft das Punkt-Array des Pathfinders, überschreibt es jeden direkten Motorbefehl.
+
+## Bibliotheken in `lib/`
 
 | Bibliothek | Zweck |
 |---|---|
-| `IR` | IR-Ballsensorik (IR-Ring) |
-| `ADC108S102` | 8-Kanal-ADC (Motorströme, 6x Linien-ADCs) |
+| `systemlib` | Hauptbibliothek (s. o.) |
+| `IR` | IR-Ballsensorik (IR-Ring, 16 Sensoren, Kalibrierung mit Offset/Gain) |
+| `ADC108S102` | 8-Kanal-ADC: `ADC_Motor` (CS 30) + `ADC_Line1…6` (CS über 74HC138 an 31/32/33) |
 | `LineDetector` | Linien-/Feldrand-Erkennung |
-| `SRF08` | Ultraschall-Entfernungsmesser |
-| `INA219` | Spannungs-/Strommessung (Haupt-/Motorstromkreis) |
-| `TCA9534DW` | GPIO-Expander (Motoren, Power-Freigaben, SwitchBoard) |
-| `Regler` | PID/ADRC-Heading-Regler |
+| `SRF08` | 4x Ultraschall (EMA 0,25, Sprungschwelle 50 cm; `readUS()` derzeit auskommentiert) |
+| `INA219` | Haupt- (0x40) und Motorstromkreis (0x41) an `Wire1`, 15 A Shunt |
+| `TCA9534DW` | GPIO-Expander: `SW_EXP`/`Button_EXP` (SwitchBoard IC1/IC2, 0x26/0x27), `Motor12_EXP`/`Motor34_EXP`/`Power_EXP` (Main IC9/IC7/IC8) |
+| `Regler` | PID-/ADRC-Heading-Regler (Tuning-Anleitungen im Repo) |
 | `Cam` | Kamera-Anbindung |
 | `PMW3389` | Optische Flow-Maus |
-| `PDS` | Telemetrie/Fernsteuerung über UART (Kopie aus Repo `Robotic_PDS`, Sync mit `tools/sync_pds.py`, Kanalbelegung in `docs/PDS_Belegung.md`) |
+| `PDS` | Telemetrie/Fernsteuerung (Kopie aus `Robotic_PDS`, Sync mit `tools/sync_pds.py`) |
 | `ConfigMenu` | Einstellungen/Config-Menü |
-| `fancyBTN` | Taster-Handling |
-| `SensorGuard` | Zeitbudgets je Sensor, Abschaltung bei Zyklusüberschreitung |
+| `fancyBTN` | `BTN1…BTN5`, Parameter (50, 6, 8, true) → 100 ms Doppelklick, 3 s Long-Press, 8 ms Entprellung |
+| `SensorGuard` | Zeitbudgets je Sensor; `endCycle()` schaltet den Verursacher bei Zyklusüberschreitung ab |
 | `comProtokoll` | `DataSync`-Schnittstelle zum ESP32 (siehe [Architektur](architektur.md)) |
-| `pathfinding` | A*-Pfadsuche, von der Taktik benutzt (`BallPath` = Pfadlänge zum Ball) |
+| `pathfinding` | A*-Bibliothek, wird von `moveToPointAvoid()` benutzt |
 | `Utils` | Hilfsfunktionen |
-| `systemlib` | s. o. |
+
+## CI (`.gitlab-ci.yml`)
+
+- **`build:teensy40`:** `pio run -e teensy40` bei jedem Push; die fertige `firmware.hex`/`firmware.elf` wird als Artefakt (4 Wochen) angehängt — Flashen ohne lokalen Build. Die Toolchain wird unter `$CI_PROJECT_DIR/.platformio` gecacht (~200 MB je Pipeline gespart); der Build-Ordner `.pio` wird bewusst **nicht** gecacht, damit jede Pipeline sauber von Null baut.
+- **`check:cppcheck`:** `pio check --fail-on-defect high` mit `allow_failure: true` — die statische Analyse blockiert nicht, bis die vorhandenen Findings abgearbeitet sind.
 
 ## Bauen und Flashen
 
@@ -110,4 +194,13 @@ pio run -t upload    # flashen
 pio device monitor   # serielle Ausgabe
 ```
 
-Im PlatformIO-Sidebar erscheinen zusätzlich Custom Targets für Build + BT-Upload auf Node1/Node2/beide (via `extra_script.py`). CI läuft als GitLab-Pipeline (`.gitlab-ci.yml`).
+Im PlatformIO-Sidebar erscheinen zusätzlich Custom Targets für Build + BT-Upload auf Node1/Node2/beide (via `extra_script.py`).
+
+## Bekannte Baustellen (aus `systemlib.md`)
+
+- `delay(debugTimeout)` (5 ms) in `readSensors()` begrenzt die Zykluszeit hart.
+- `readUS()` auskommentiert → alle `giveUS_*()` liefern 0.
+- IR-Rohdaten per `#if false` deaktiviert; `IR_Distance = IR_rawDistance` — Umrechnung fehlt noch.
+- Regler werden mit `new` angelegt und nie freigegeben.
+- `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` werden nirgends ausgewertet; der Dribbler wird in `updateMotors()` nicht angesteuert.
+- `src/Test-Controller.cpp` ist in diesem Zustand nicht übersetzbar (ruft nicht existierende Funktionen auf).
