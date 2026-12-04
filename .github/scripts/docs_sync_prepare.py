@@ -146,12 +146,15 @@ def main():
     state = load_state()
     now = datetime.now(tz=timezone.utc)
 
+    force = os.environ.get("SYNC_FORCE", "").strip().lower() in ("1", "true", "yes")
     last_attempt = state.get("last_attempt_at")
-    if last_attempt:
+    if last_attempt and not force:
         elapsed = now - parse_ts(last_attempt)
         if elapsed < timedelta(hours=GATE_HOURS):
             print(f"Gate aktiv: letzter Lauf vor {elapsed}. Nichts zu tun (Intervall {GATE_HOURS} h).")
             return
+    if force and last_attempt:
+        print(f"Force-Testlauf: Sync-Gate ({GATE_HOURS} h) umgangen.")
 
     open_issues = http_json(f"{GITHUB_API}/repos/{repo}/issues", token=gh_token, params={"labels": LABEL, "state": "open", "per_page": 10})
     if open_issues:
