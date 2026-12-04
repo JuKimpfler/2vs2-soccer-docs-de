@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 5 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Sync-Gate umgehen (Testlauf erzwingen)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,4 +33,5 @@ jobs:
           COPILOT_ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
           DOCS_LANGUAGE: de
           SYNC_GATE_HOURS: "23"
+          SYNC_FORCE: ${{ inputs.force == true && '1' || '' }}
         run: python .github/scripts/docs_sync_prepare.py
