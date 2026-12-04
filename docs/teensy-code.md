@@ -63,8 +63,8 @@ extra_script.py         registriert Custom Targets (Build+BT-Upload Node1/2/beid
 
 Die ausführliche Doku liegt im Repo selbst:
 
-- [lib/systemlib/systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md) — Instanzen, Konfiguration, Regler, `readSensors()`-Ablauf, Radar, Position, MotorData, API, bekannte Baustellen
-- [lib/systemlib/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) — komplette Fahr-API
+- [lib/systemlib/systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) — öffentliche `systemlib`-Schnittstelle
+- [lib/Move/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) — komplette Fahr-API der Bewegungs-Library
 - [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — Konventionen
 
 ### Grundgerüst im Sketch
@@ -143,10 +143,10 @@ if (p.Certainty > 0.5f) { /* Position ist belastbar */ }
 
 ### Bewegungsfunktionen — die Fahr-API
 
-Die Schichten bauen aufeinander auf (Details inkl. aller Parameter: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md)):
+Die Bewegungslogik liegt in der Library `lib/Move` (Klasse `Move`); `systemlib` stellt sie über Wrapper bereit. Details inkl. aller Parameter: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md).
 
 ```
-moveToPointAvoid()      Pfadplanung: A* um Ball und Partner herum
+movePath()              Pfadplanung: A* um Ball und Partner herum
         │  erzeugt Wegpunkte
         ▼
 Punkt-Array             setPointArray / startArray / updateArray ...
@@ -160,8 +160,8 @@ setOmniWheelDir()       Richtung + Speed + Drehung → 4 Motoren
 
 - **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel)`** — fährt zum Punkt und dreht dabei auf den Andrehwinkel. Der Speed folgt einem von **19 Speed-Patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); der Zielkreis (`MOVE_ARRIVE_CM`, 4 cm) gilt als angekommen, darunter gilt eine Hysterese von 3 cm, der Anlauf ist auf 600 %/s begrenzt. Jeden Zyklus aufrufen.
 - **Punkt-Array (Routen)** — Liste von `ArrayPoint`s (eigenes Ziel, eigener Winkel, eigenes Pattern, `HoldMs`, optional Durchfahrpunkt `PassCm`). Zustände: `Idle → Running → Finished` (sowie `Paused`); Weiterschalten bei Zielkreis + Winkeltoleranz (5°) + Wartezeit.
-- **`moveToPointAvoid(X, Y, Pattern, Max, Min, Winkel)`** — A* plant auf einem Raster von **90 × 120 Zellen (≈ 2 cm je Zelle)** um Ball und Partner; der Zellpfad wird zu freien Geraden vereinfacht, Zwischenpunkte werden durchfahren, nur das letzte Teilstück fährt das Pattern mit Zielkreis. Neuplanung bei Zielwechsel, Hindernisbewegung > 8 cm oder alle 300 ms; scheitert die Planung, wird ohne Ball, dann ohne Hindernisse und schließlich je `PF_FALLBACK_DIRECT` geradeaus gefahren oder gestanden.
-- Rechenzeit des A* (Teensy, 912 MHz, `-O2`): 50 % der Suchen ≤ 1 ms, 90 % ≤ 6 ms, 99 % ≤ 18 ms, Maximum 35 ms; bei 600 MHz grob das 1,5-Fache.
+- **`movePath(X, Y, Pattern, Max, Min, Winkel)`** — A* plant auf einem Raster von **90 × 120 Zellen (≈ 2 cm je Zelle)** um Ball und Partner; der Zellpfad wird zu freien Geraden vereinfacht, Zwischenpunkte werden durchfahren, nur das letzte Teilstück fährt das Pattern mit Zielkreis. Ein vollständig umschlossenes Ziel wird im Umkreis von `PF_SNAP_RADIUS` (Standard: 6 Zellen) auf eine freie Zelle verschoben. Scheitert die Planung, wird ohne Ball, dann ohne Hindernisse und schließlich je `PF_FALLBACK_DIRECT` geradeaus gefahren oder gestanden.
+- **Zeitscheiben-Suche:** A* rechnet standardmäßig höchstens `PF_SLICE_US` (150 µs) je Zyklus und setzt die Suche in Folgezyklen fort; eine bestehende Route wird dabei weitergefahren. Neuplanung bei geändertem Ziel/Pattern/Tempo, Hindernisbewegung > 8 cm (frühestens nach 50 ms) oder alle 300 ms während der Fahrt; nach einer gescheiterten Suche erst nach 1.000 ms.
 - `resetMoveProfile()` / `resetArray()` / `resetPathPlan()` setzen Fahrprofil, Punkt-Array bzw. alles zurück — **bei jedem Moduswechsel `resetPathPlan()` aufrufen**.
 - Wichtig: `systemlib::readSensors()` ruft `updateArray()` auf. Läuft das Punkt-Array des Pathfinders, überschreibt es jeden direkten Motorbefehl.
 
@@ -184,7 +184,8 @@ setOmniWheelDir()       Richtung + Speed + Drehung → 4 Motoren
 | `fancyBTN` | `BTN1…BTN5`, Parameter (50, 6, 8, true) → 100 ms Doppelklick, 3 s Long-Press, 8 ms Entprellung |
 | `SensorGuard` | Zeitbudgets je Sensor; `endCycle()` schaltet den Verursacher bei Zyklusüberschreitung ab |
 | `comProtokoll` | `DataSync`-Schnittstelle zum ESP32 (siehe [Architektur](architektur.md)) |
-| `pathfinding` | A*-Bibliothek, wird von `moveToPointAvoid()` benutzt |
+| `Move` | Bewegungs-Library für OmniDrive, Fahrprofile, Punkt-Arrays und A*-Pfadplanung |
+| `pathfinding` | A*-Bibliothek, wird von `movePath()` benutzt |
 | `Utils` | Hilfsfunktionen |
 
 ## CI (`.gitlab-ci.yml`)
