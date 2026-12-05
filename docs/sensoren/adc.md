@@ -38,10 +38,10 @@ Die Kanäle 0–7 messen an den vier Maxon-ESCON-Reglern Strom (`*_CUR`) und Dre
 
 | Kanal | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
-| Bedeutung | VR_CUR | VR_RPM | HR_CUR | HR_RPM | HL_CUR | HL_RPM | VL_CUR | VL_RPM |
+| Bedeutung | VL_CUR | VL_RPM | HL_CUR | HL_RPM | VR_CUR | VR_RPM | HR_CUR | HR_RPM |
 
 - `scaleMotorRpm()` / `scaleMotorCur()` (statisch) rechnen mV in Drehzahl bzw. Strom
-- **Verkabelung:** MO1 = VR, MO2 = HR, MO3 = HL, MO4 = VL (bestätigt 30.10.26)
+- **Verkabelung:** MO1 = VL, MO2 = HL, MO3 = VR, MO4 = HR (gegen Main-Schaltplan V2.0 geprüft, 04.12.26)
 
 In `updateMotors()` landen die Werte in `MoData*.Speed_real` und `MoData*.Current` — **das sind die gemessenen Drehzahlen**, die der Teensy per `DataSync` (`Motor_SpeedVL/VR/HL/HR`) an den ESP32 schickt, wo sie in die [Positionsfusion](fusion.md) eingehen. Zusätzlich liest `updateMotors()` einen Zeitstempel (`motorSampleUs = micros()`), der für den Totzeitausgleich der Fusion vorgesehen ist.
 

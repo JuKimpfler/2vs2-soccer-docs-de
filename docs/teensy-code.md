@@ -123,10 +123,12 @@ Jede Platine/jeder Sensor lässt sich per Flag abschalten (`1` = an, Default). A
 
 ### Heading-Regler (ADRC/PID)
 
-`setupHeadingController(bool useADRC)` legt einen der beiden Regler an; die restliche API bleibt gleich:
+`setupHeadingController(bool useADRC = true)` wählt den Reglertyp. Standardmäßig wird ADRC verwendet; mit `setupHeadingController(false)` lässt sich weiterhin PID auswählen. Für beide Typen werden Instant- und Slow-Drehprofile angelegt und parallel berechnet:
 
-- **ADRC (Default):** Ordnung `SECOND`, Bandbreite `wc = 15`, Beobachter `wo = 80` (≈ 5× `wc`), Streckenverstärkung `b0 = 8` (grobe Schätzung → per Test anpassen), Winkelmodus (kürzester Drehweg), `outputRateLimit = 6` für sanften Anlauf.
-- **PID:** `Kp/Ki/Kd = 0.2/0/0.016` (Defaults am HEAD), D-Anteil gefiltert, `sampleHoldDerivative` — der D-Anteil wird nur bei einem neuen Heading-Wert vom ESP neu berechnet, weil die Messrate unter der Reglerrate liegt.
+- **ADRC (Default):** Instant-Profil mit Ordnung `SECOND`, `wc = 15`, `wo = 80` (≈ 5× `wc`), `b0 = 8` und `outputRateLimit = 6`; Slow-Profil mit `wc = 6`, `wo = 30` und `outputRateLimit = 3`.
+- **PID:** Instant-Profil mit `Kp/Ki/Kd = 0.2/0/0.016`, Slow-Profil mit `Kp = 0.08` und `outputRateLimit = 3`; der D-Anteil ist gefiltert und wird mit `sampleHoldDerivative` nur bei einem neuen Heading-Wert vom ESP neu berechnet.
+
+`moveDir()`, beide `moveToPoint()`-Varianten und `movePath()` akzeptieren optional `Slow = true`, um das langsamere Drehprofil zu verwenden; ohne den Parameter gilt weiterhin Instant. Ein `ArrayPoint` kann das Profil ebenfalls über sein `Slow`-Feld wählen. `HEADING_SLOW_WC`, `HEADING_SLOW_WO`, `HEADING_SLOW_KP` und `HEADING_SLOW_RATE` überschreiben die Slow-Parameter per Build-Flag. Die Slow-Werte sind laut Quellcode Startwerte und auf dem Roboter noch nicht erprobt.
 
 Der Regler rechnet intern im Bogenmaß; `setHeading()` erwartet den Sollwert deshalb in Radiant.
 
@@ -158,9 +160,9 @@ moveToPoint()           ein Ziel, Speed-Pattern, Zielkreis, Winkel
 setOmniWheelDir()       Richtung + Speed + Drehung → 4 Motoren
 ```
 
-- **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel)`** — fährt zum Punkt und dreht dabei auf den Andrehwinkel. Der Speed folgt einem von **19 Speed-Patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); der Zielkreis (`MOVE_ARRIVE_CM`, 4 cm) gilt als angekommen, darunter gilt eine Hysterese von 3 cm, der Anlauf ist auf 600 %/s begrenzt. Jeden Zyklus aufrufen.
-- **Punkt-Array (Routen)** — Liste von `ArrayPoint`s (eigenes Ziel, eigener Winkel, eigenes Pattern, `HoldMs`, optional Durchfahrpunkt `PassCm`). Zustände: `Idle → Running → Finished` (sowie `Paused`); Weiterschalten bei Zielkreis + Winkeltoleranz (5°) + Wartezeit.
-- **`movePath(X, Y, Pattern, Max, Min, Winkel)`** — A* plant auf einem Raster von **90 × 120 Zellen (≈ 2 cm je Zelle)** um Ball und Partner; der Zellpfad wird zu freien Geraden vereinfacht, Zwischenpunkte werden durchfahren, nur das letzte Teilstück fährt das Pattern mit Zielkreis. Ein vollständig umschlossenes Ziel wird im Umkreis von `PF_SNAP_RADIUS` (Standard: 6 Zellen) auf eine freie Zelle verschoben. Scheitert die Planung, wird ohne Ball, dann ohne Hindernisse und schließlich je `PF_FALLBACK_DIRECT` geradeaus gefahren oder gestanden.
+- **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow = false)`** — fährt zum Punkt und dreht dabei auf den Andrehwinkel. `Slow = true` verwendet das Slow- statt des Instant-Drehprofils. Der Speed folgt einem von **19 Speed-Patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); der Zielkreis (`MOVE_ARRIVE_CM`, 4 cm) gilt als angekommen, darunter gilt eine Hysterese von 3 cm, der Anlauf ist auf 600 %/s begrenzt. Jeden Zyklus aufrufen.
+- **Punkt-Array (Routen)** — Liste von `ArrayPoint`s (eigenes Ziel, eigener Winkel, eigenes Pattern, `HoldMs`, optional Durchfahrpunkt `PassCm` und `Slow` für das Drehprofil). Zustände: `Idle → Running → Finished` (sowie `Paused`); Weiterschalten bei Zielkreis + Winkeltoleranz (5°) + Wartezeit.
+- **`movePath(X, Y, Pattern, Max, Min, Winkel, Slow = false)`** — A* plant auf einem Raster von **90 × 120 Zellen (≈ 2 cm je Zelle)** um Ball und Partner; der Zellpfad wird zu freien Geraden vereinfacht, Zwischenpunkte werden durchfahren, nur das letzte Teilstück fährt das Pattern mit Zielkreis. `Slow = true` wählt das Slow-Drehprofil. Ein vollständig umschlossenes Ziel wird im Umkreis von `PF_SNAP_RADIUS` (Standard: 6 Zellen) auf eine freie Zelle verschoben. Scheitert die Planung, wird ohne Ball, dann ohne Hindernisse und schließlich je `PF_FALLBACK_DIRECT` geradeaus gefahren oder gestanden.
 - **Zeitscheiben-Suche:** A* rechnet standardmäßig höchstens `PF_SLICE_US` (150 µs) je Zyklus und setzt die Suche in Folgezyklen fort; eine bestehende Route wird dabei weitergefahren. Neuplanung bei geändertem Ziel/Pattern/Tempo, Hindernisbewegung > 8 cm (frühestens nach 50 ms) oder alle 300 ms während der Fahrt; nach einer gescheiterten Suche erst nach 1.000 ms.
 - `resetMoveProfile()` / `resetArray()` / `resetPathPlan()` setzen Fahrprofil, Punkt-Array bzw. alles zurück — **bei jedem Moduswechsel `resetPathPlan()` aufrufen**.
 - Wichtig: `systemlib::readSensors()` ruft `updateArray()` auf. Läuft das Punkt-Array des Pathfinders, überschreibt es jeden direkten Motorbefehl.

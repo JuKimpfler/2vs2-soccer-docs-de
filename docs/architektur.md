@@ -46,6 +46,8 @@ Switch  ──┘                       │ DataSync (seriell)
 
 `lib/comProtokoll/comProtokoll.h` definiert die Klasse `DataSync` — **auf beiden Geräten dieselbe Schnittstelle**, die Implementierung liegt je Gerät in einer eigenen `.cpp` (darunter `Serialsync.h` als serieller Transport). Beide Seiten pflegen dieselben Felder; das eine Board schreibt, das andere liest. So bleiben die Strukturen garantiert synchron.
 
+Das serielle Paketformat bleibt 8 Byte. Geänderte Werte werden nach ihrer `SyncPrio` eingereiht und vom Scheduler nach frühester Deadline gesendet; Mindestabstände pro Wert begrenzen häufige Änderungen. Ein Token-Bucket begrenzt die Senderate standardmäßig auf **40.000 Byte/s** mit **80 Byte Burst**. Vor dem Schreiben prüft der Sender `availableForWrite()`, damit ein voller TX-Puffer den Loop nicht blockiert. Die Prioritätsklassen reichen von CRITICAL (z. B. Position, Heading, Raddrehzahlen) über HIGH (Zustände und Ballposition) und NORMAL (Partnerdaten) bis LOW (Diagnosewerte wie Zykluszeiten und Akkuspannung).
+
 ### ESP32 → Teensy
 
 | Feld | Inhalt |

@@ -18,9 +18,9 @@ Die Zuordnung steckt in `RadarPos` aus `enum.h` — **nicht** in aufsteigender A
 | Position | Enum-Wert | I2C-Adresse |
 |---|---|---|
 | vorne (`RadarVo`) | 0 | 0x55 |
-| rechts (`RadarRe`) | 1 | 0x54 |
-| hinten (`RadarHi`) | 2 | 0x53 |
-| links (`RadarLi`) | 3 | 0x52 |
+| rechts (`RadarRe`) | 1 | 0x57 |
+| hinten (`RadarHi`) | 2 | 0x52 |
+| links (`RadarLi`) | 3 | 0x54 |
 
 Zugriff im Code: `Radar[RadarVo].Dist` usw.
 

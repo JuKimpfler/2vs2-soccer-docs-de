@@ -111,7 +111,7 @@ Die Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow
 | Pin | Funktion |
 |---|---|
 | 2 | `MotorDR` (Dribbler) |
-| 3 / 4 / 5 / 6 | `MotorVR` / `MotorHR` / `MotorHL` / `MotorVL` (PWM) |
+| 3 / 4 / 5 / 6 | `MotorVL` / `MotorHL` / `MotorVR` / `MotorHR` (PWM) |
 | 9 | `KICKER_PORT` |
 | 21 | `ROBO_ID` |
 | 22 | `RGB` |
@@ -149,6 +149,6 @@ Die Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow
 | TCA9534 SwitchBoard IC2 (Taster) | 0x27 | Wire1 | Teensy |
 | BNO055 | 0x28 | Wire | ESP32 |
 | XM125 vorne (`RadarVo`) | 0x55 | Wire | ESP32 |
-| XM125 rechts (`RadarRe`) | 0x54 | Wire | ESP32 |
-| XM125 hinten (`RadarHi`) | 0x53 | Wire | ESP32 |
-| XM125 links (`RadarLi`) | 0x52 | Wire | ESP32 |
+| XM125 rechts (`RadarRe`) | 0x57 | Wire | ESP32 |
+| XM125 hinten (`RadarHi`) | 0x52 | Wire | ESP32 |
+| XM125 links (`RadarLi`) | 0x54 | Wire | ESP32 |
