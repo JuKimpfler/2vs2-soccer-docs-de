@@ -100,7 +100,7 @@ Interessant an dieser Struktur:
   - `Peaks` = Anzahl gefundener Reflexionen,
   - `isCon` = Verbindung zum Sensor steht,
   - `Time` = Zeitstempel der Messung (Basis für den Alters-/Certainty-Abfall).
-- **Sensorreihenfolge:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x54), `RadarHi = 2` (0x53), `RadarLi = 3` (0x52) — vorne/rechts/hinten/links.
+- **Sensorreihenfolge:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x57), `RadarHi = 2` (0x52), `RadarLi = 3` (0x54) — vorne/rechts/hinten/links.
 - Ein ausführliches Unterkapitel zum XM125-Treiber und zur Radar-Anbindung: [Sensor-Libraries](sensoren/radar.md).
 
 ## Positionsbestimmung (systemlib auf dem ESP32)

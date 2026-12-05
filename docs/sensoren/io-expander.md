@@ -26,8 +26,8 @@ Der Treiber ist bewusst minimal:
 
 | Instanz | IC | Adresse | Belegung |
 |---|---|---|---|
-| `Motor12_EXP` | IC9 | 0x22 | Bits 0–7: ESCON-Leitungen VR/HR/DR (siehe `updateMotors()`) |
-| `Motor34_EXP` | IC7 | 0x20 | Bits 8–15: ESCON HL/VL, dazu `MAIN_SWITCH1` (Bit 14) und `MAIN_BUTTON1` (Bit 15) |
+| `Motor12_EXP` | IC9 | 0x22 | Bits 0–7: ESCON-Leitungen VL/HL/DR (siehe `updateMotors()`) |
+| `Motor34_EXP` | IC7 | 0x20 | Bits 8–15: ESCON VR/HR, dazu `MAIN_SWITCH1` (Bit 14) und `MAIN_BUTTON1` (Bit 15) |
 | `Power_EXP` | IC8 | 0x23 | Versorgungs-Freigaben (siehe unten) |
 | `SW_EXP` | IC1 (SwitchBoard) | 0x26 | Schalter + Start + RCJ (siehe [Buttons/Schalter](buttons.md)) |
 | `Button_EXP` | IC2 (SwitchBoard) | 0x27 | Taster + RCJ-Out |
@@ -44,7 +44,7 @@ Motor34_EXP.write(0x00);   Motor34_EXP.setup(false,false,false,false,false,false
 Power_EXP.write(POWER_EXP_RUN);  Power_EXP.setup(false);
 ```
 
-`enum.h` belegt die Motor-Bits so: `MotorVR` EN/DIR/STOP = 0/1/2, `MotorHR` = 3/4/5, `MotorDR` EN/DIR = 6/7, `MotorHL` = 8/9/10, `MotorVL` = 11/12/13; `MAIN_SWITCH1` = 14, `MAIN_BUTTON1` = 15. `updateMotors()` schreibt die Motor-Expander **jeden Zyklus** neu (`Motor12_EXP.write(out & 0xFF)`, `Motor34_EXP.write(out >> 8)`) — Bit 0–7 → IC9, Bit 8–15 → IC7.
+`enum.h` ordnet die ESCON-Module den Rädern zu: MO1 = VL, MO2 = HL, MO3 = VR, MO4 = HR. Die Motor-Bits sind `MotorVL` EN/DIR/STOP = 0/1/2, `MotorHL` = 3/4/5, `MotorDR` EN/DIR = 6/7, `MotorVR` = 8/9/10, `MotorHR` = 11/12/13; `MAIN_SWITCH1` = 14, `MAIN_BUTTON1` = 15. `updateMotors()` schreibt die Motor-Expander **jeden Zyklus** neu (`Motor12_EXP.write(out & 0xFF)`, `Motor34_EXP.write(out >> 8)`) — Bit 0–7 → IC9, Bit 8–15 → IC7.
 
 ## Power-Expander (IC8) — Versorgungs-Freigaben
 
