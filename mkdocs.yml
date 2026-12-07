@@ -59,6 +59,7 @@ nav:
   - Start: index.md
   - Architektur: architektur.md
   - UML-Diagramme: uml.md
+  - Änderungen: aenderungen.md
   - Teensy:
     - teensy-code.md
     - teensy-taktik.md
