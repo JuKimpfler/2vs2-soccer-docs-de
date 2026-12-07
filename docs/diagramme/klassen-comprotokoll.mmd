@@ -1,0 +1,66 @@
+classDiagram
+    %% lib/comProtokoll/comProtokoll.h — identische Schnittstelle auf Teensy und ESP32
+    class DataSync {
+        +begin() void
+        +update() void
+        +poll() void
+        +isConnected() bool
+        +rxBytes() uint32_t
+        +rxOk() uint32_t
+        +rxBad() uint32_t
+        +rxPeak() uint32_t
+        +txStalled() uint32_t
+        +txNoBudget() uint32_t
+        +txQueued() uint8_t
+        +uartErrors() uint32_t
+        +uartOverruns() uint32_t
+        +bool Position_AtGoal
+        +bool Position_YVal
+        +bool Position_XVal
+        +float Position_Cert
+        +float PositionY
+        +float PositionX
+        +bool BNO_Calib
+        +float BNO_Heading
+        +float Motor_SpeedVL
+        +float Motor_SpeedVR
+        +float Motor_SpeedHL
+        +float Motor_SpeedHR
+        +int32_t cycle_esp
+        +int32_t cycle_esp_min
+        +int32_t cycle_esp_avg
+        +int32_t cycle_esp_max
+        +int32_t SW_Bits
+        +int32_t sensorMaskEsp
+        +float BallPositionX
+        +float BallPositionY
+        +bool hasBall
+        +int32_t Strategie
+        +float BatteryVoltage
+        +float BallPath
+        +bool espCon
+        +float PositionX2
+        +float PositionY2
+        +float BallPositionX2
+        +float BallPositionY2
+        +bool hasBall2
+        +int32_t Strategie2
+        +float BatteryVoltage2
+        +float BallPath2
+        -clearUartErrors() void
+    }
+
+    class Serialsync {
+        <<serieller Transport>>
+        -Paketformat 8 Byte
+        -SyncPrio-Warteschlange
+        -Token-Bucket 40.000 B/s, 80 B Burst
+        -Mindestabstand je Wert
+    }
+
+    note for DataSync "Eine Klasse, je Geraet eine eigene .cpp (Teensy/ESP32).
+    Felder mit Suffix 2 = Daten des Partnerroboters.
+    Prioritaetsklassen: CRITICAL (Position, Heading, Raddrehzahlen),
+    HIGH (Zustaende, Ballposition), NORMAL (Partnerdaten), LOW (Diagnose)."
+
+    DataSync ..> Serialsync : serieller Transport
