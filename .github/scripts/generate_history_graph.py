@@ -112,16 +112,17 @@ def generate(commits_by_project):
     lines = [
         f"%% Automatisch generiert von .github/scripts/generate_history_graph.py - nicht von Hand editieren.",
         f"%% {MAIN_BRANCH_NAME} = GitLab master (Teensy), {SIDE_BRANCH_NAME} = GitLab master (ESP32)",
-        "%%{init: {'gitGraph': {'mainBranchName': '" + MAIN_BRANCH_NAME
-        + "', 'parallelCommits': true, 'rotateCommitLabel': false}}}%%",
+        "%%{init: {'gitGraph': {'mainBranchName': '" + MAIN_BRANCH_NAME + "', 'parallelCommits': true}}}%%",
         "gitGraph",
     ]
     if len(sum(commits_by_project.values(), [])) > MAX_COMMITS:
-        lines.append(f'    commit id: "Aeltere Commits bis {oldest} zusammengefasst"')
+        lines.append(f'    commit id: "Aeltere Commits bis {oldest}"')
     current = MAIN_BRANCH_NAME
     side_created = False
     for project, c in items:
         label = clean_label(c["title"])
+        if len(label) > 45:  # rotierte Labels: ab ~45 Zeichen wird es unhandlich
+            label = label[:44].rstrip() + "…"
         is_merge = label.lower().startswith("merge")
         hl = " type: HIGHLIGHT" if is_merge else ""
         if project != current:
