@@ -46,6 +46,7 @@ Regeln:
   - Existiert zu einem betroffenen Thema noch kein Diagramm und der Diff eignet sich dafuer (Klassenbeziehungen, Nachrichtenfolge, Zustandsuebergaenge), lege eine neue `.mmd`-Datei an und binde sie wie oben ein.
   - Bestehende ASCII-Diagramme nur ersetzen, wenn du denselben Inhalt 1:1 als Mermaid abbildest.
   - Halte die Mermaid-Syntax einfach und renderbar (keine exotischen Features, deutsche Labels erlaubt).
+  - KEINE Semikolons in Mermaid-Nachrichten-/Labeltexten: In `sequenceDiagram` ist `;` ein Anweisungstrenner und fuehrt zu einem Parse-Fehler (Stattdessen Gedankenstrich oder Komma verwenden). Semikolons sind nur innerhalb von `classDiagram`-Members zulässig.
 - Beruehre NICHT: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Erstelle einen Draft-Pull-Request:
   - Branch: `copilot/docs-sync-<datum>`
@@ -75,6 +76,7 @@ Rules:
   - If no diagram exists yet for an affected topic and the diff suits one (class relationships, message sequences, state transitions), create a new `.mmd` file and embed it as shown above.
   - Only replace existing ASCII diagrams when you cover the same content 1:1 with Mermaid.
   - Keep the Mermaid syntax simple and renderable (no exotic features, German labels are fine).
+  - NO semicolons in Mermaid message/label text: in `sequenceDiagram`, `;` is a statement separator and causes a parse error (use an em dash or comma instead). Semicolons are only allowed inside `classDiagram` members.
 - Do NOT touch: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Create a draft pull request:
   - Branch: `copilot/docs-sync-<date>`

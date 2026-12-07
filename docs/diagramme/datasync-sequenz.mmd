@@ -7,8 +7,8 @@ sequenceDiagram
     participant TSY as Teensy (Empfänger)
 
     ESP->>DSP: Wert ändern (z. B. PositionX)
-    DSP->>DSP: Einreihen; SyncPrio setzt Deadline und Mindestabstand
-    DSP->>DSP: Früheste sendbare Deadline wählen; nur neuesten Wert senden
+    DSP->>DSP: Einreihen — SyncPrio setzt Deadline und Mindestabstand
+    DSP->>DSP: Früheste sendbare Deadline wählen — nur neuesten Wert senden
     DSP->>DSP: Token-Bucket prüfen (40.000 Byte/s, 80 Byte Burst)
     DSP->>SER: 8-Byte-Paket senden, wenn Budget und TX-Puffer reichen
     SER->>DSR: 8-Byte-Paket empfangen
