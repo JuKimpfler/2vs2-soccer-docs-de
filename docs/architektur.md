@@ -2,6 +2,8 @@
 
 Beschreibung strikt nach dem Code der beiden Repos [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) und [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code).
 
+> Ausführliche UML-Klassendiagramme (Sichtbarkeiten `+`/`-`, Methoden, Attribute) gibt es auf [UML-Diagramme](uml.md).
+
 ## Aufgabenverteilung: warum zwei Boards?
 
 ``` mermaid

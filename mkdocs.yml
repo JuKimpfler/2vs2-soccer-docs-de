@@ -58,6 +58,7 @@ extra_css:
 nav:
   - Start: index.md
   - Architektur: architektur.md
+  - UML-Diagramme: uml.md
   - Teensy:
     - teensy-code.md
     - teensy-taktik.md

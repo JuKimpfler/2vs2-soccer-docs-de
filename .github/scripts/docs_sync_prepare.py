@@ -36,6 +36,7 @@ Regeln:
 - Bestehende Seitenstruktur, Stil und MkDocs-Material-Features beibehalten; mkdocs.yml-Navigation nur ergaenzen, wenn neue Seiten hinzukommen.
 - Passe nur Doku-Inhalte unter `docs/` (und falls noetig `mkdocs.yml`) an.
 - UML-Diagramme (Klassen-, Sequenz-, Fluss- und Komponentendiagramme) pflege ausschliesslich als Mermaid-Quelltext in eigenen Dateien unter `docs/diagramme/<name>.mmd` (reines Mermaid, KEINE Codezaeune in der Datei). Erstelle KEINE Bilddateien oder extern gerenderte Grafiken.
+  - Klassendiagramme in echter UML-Notation: Sichtbarkeiten `+` (public) und `-` (private) an JEDEM Member, Methoden mit Parameter- und Rueckgabetypen (`+update(setpoint, measurement, dt) float`), wichtige Attribute mit Typen (`+float PositionX`), Enums mit `<<enumeration>>`, Beziehungen mit Kardinalitaeten (`*-- "4"`). Zur Uebersicht diverse Klassen als Mermaid-Note kurz erklaeren. Quelldatei (Header) des Commits lesen und die Members 1:1 aus dem Code uebernehmen - nichts erfinden. Grundlage: Die Seite `uml.md` listet alle bestehenden Diagramme; neue Klassendiagramme dort einbinden.
   - In der Markdown-Seite (z. B. `architektur.md`) bindest du jede Datei so ein (Quelltext NICHT direkt in die Seite kopieren):
     ``` mermaid
     --8<-- "diagramme/<name>.mmd"
@@ -66,6 +67,7 @@ Rules:
 - Keep content in sync with the German counterpart repository `JuKimpfler/2vs2-soccer-docs-de` (public) - mirror its structure and page layout.
 - Only change docs content under `docs/` (and `mkdocs.yml` if needed).
 - Maintain UML diagrams (class, sequence, flow and component diagrams) exclusively as Mermaid source in dedicated files under `docs/diagramme/<name>.mmd` (pure Mermaid, NO code fences inside the file). Do NOT create image files or externally rendered graphics.
+  - Class diagrams in proper UML notation: visibility `+` (public) and `-` (private) on EVERY member, methods with parameter and return types (`+update(setpoint, measurement, dt) float`), important attributes with types (`+float PositionX`), enums as `<<enumeration>>`, relationships with cardinalities (`*-- "4"`). Add short Mermaid notes for context. Read the touched header/source files and take the members 1:1 from the code - do not invent anything. The page `uml.md` lists all existing diagrams; embed new class diagrams there.
   - In the Markdown page (e.g. `architektur.md`) embed each file like this (do NOT copy the source into the page):
     ``` mermaid
     --8<-- "diagramme/<name>.mmd"
