@@ -4,20 +4,11 @@ Beschreibung strikt nach dem Code der beiden Repos [teensy_code](https://git.mar
 
 ## Aufgabenverteilung: warum zwei Boards?
 
+``` mermaid
+--8<-- "diagramme/systemarchitektur.mmd"
 ```
-        Teensy 4.0 (teensy_code)              ESP32-S3 (esp32_code)
-  ┌─────────────────────────────┐        ┌─────────────────────────────┐
-  │  Taktik (A*-Pathfinding)    │        │  Positionsberechnung aus     │
-  │  IR-Ring, Linien (ADC)      │◀══════▶│  4x XM125-Radar + BNO055     │
-  │  Antriebe (ESCON, Expander) │  serielle Verbindung          │
-  │  Kicker / Dribbler          │  (DataSync / comProtokoll)    │
-  │  PDS-Telemetrie (UART)      │        │  SensorGuard (Zeitbudget)    │
-  └─────────────────────────────┘        │  Buzzer, Schalter            │
-                                         └──────────────┬──────────────┘
-                                                        │ ESP-NOW (esp_link)
-                                                        ▼
-                                         ESP32 des Partnerroboters
-```
+
+[:material-download: `systemarchitektur.mmd` herunterladen](diagramme/systemarchitektur.mmd){: download }
 
 - Der **ESP32-S3** misst Heading (BNO055) und die 4 Wandabstände (XM125-Radar) und **fusioniert daraus mit der Odometrie (gemessene Raddrehzahlen) die Feldposition** — 1D-Kalman je Achse (`calculatePosition()`). Er betreibt die Funkstrecke zum Partnerroboter.
 - Der **Teensy 4.0** bekommt Position und Heading vom ESP32, liest IR-Ring und Linien, regelt den Heading mit ADRC/PID, steuert die Antriebe und spielt die Taktik inklusive A*-Pathfinding und Schuss.
@@ -27,26 +18,23 @@ Die Aufteilung folgt dem Code: alles, was Zeitbudgets auf dem Teensy braucht (Ta
 
 ## Datenweg im Überblick
 
+``` mermaid
+--8<-- "diagramme/datenweg.mmd"
 ```
-XM125 ×4 ─┐
-BNO055  ──┤ calculatePosition() ──┐
-Switch  ──┘                       │ DataSync (seriell)
-                                  ▼
-                             Teensy: readSensors()
-                                  │
-              ┌───────────────────┼────────────────────┐
-              ▼                   ▼                    ▼
-        Heading-Regler      A*-Taktik            PDS-Telemetrie
-              │             (claudeTactic…)     (Kanäle 0–139 System,
-              ▼                                        ab 140 Sketch)
-        4× ESCON-Motoren                        Serial1 → Debug/GUI
-```
+
+[:material-download: `datenweg.mmd` herunterladen](diagramme/datenweg.mmd){: download }
 
 ## Teensy ↔ ESP32: `DataSync` (comProtokoll)
 
 `lib/comProtokoll/comProtokoll.h` definiert die Klasse `DataSync` — **auf beiden Geräten dieselbe Schnittstelle**, die Implementierung liegt je Gerät in einer eigenen `.cpp` (darunter `Serialsync.h` als serieller Transport). Beide Seiten pflegen dieselben Felder; das eine Board schreibt, das andere liest. So bleiben die Strukturen garantiert synchron.
 
 Das serielle Paketformat bleibt 8 Byte. Geänderte Werte werden nach ihrer `SyncPrio` eingereiht und vom Scheduler nach frühester Deadline gesendet; Mindestabstände pro Wert begrenzen häufige Änderungen. Ein Token-Bucket begrenzt die Senderate standardmäßig auf **40.000 Byte/s** mit **80 Byte Burst**. Vor dem Schreiben prüft der Sender `availableForWrite()`, damit ein voller TX-Puffer den Loop nicht blockiert. Die Prioritätsklassen reichen von CRITICAL (z. B. Position, Heading, Raddrehzahlen) über HIGH (Zustände und Ballposition) und NORMAL (Partnerdaten) bis LOW (Diagnosewerte wie Zykluszeiten und Akkuspannung).
+
+``` mermaid
+--8<-- "diagramme/datasync-sequenz.mmd"
+```
+
+[:material-download: `datasync-sequenz.mmd` herunterladen](diagramme/datasync-sequenz.mmd){: download }
 
 ### ESP32 → Teensy
 

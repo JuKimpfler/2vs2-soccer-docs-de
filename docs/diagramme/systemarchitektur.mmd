@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph TEENSY["Teensy 4.0 (teensy_code)"]
+        direction TB
+        IR["IR-Ring, Linien (ADC)"] --> READ["readSensors()"]
+        REG["Heading-Regler (ADRC/PID)"]
+        TAK["A*-Taktik (A*-Pathfinding, claudeTactic)"]
+        MOT["Antriebe: 4× ESCON, Expander"]
+        KIC["Kicker / Dribbler"]
+        PDS["PDS-Telemetrie (UART)"]
+        READ --> REG --> MOT
+        READ --> TAK --> KIC
+        READ --> PDS
+    end
+
+    subgraph ESP32["ESP32-S3 (esp32_code)"]
+        direction TB
+        XM["4× XM125-Radar"] --> FUS["calculatePosition() 1D-Kalman"]
+        BNO["BNO055 (Heading)"] --> FUS
+        SW["Buzzer, Schalter"] --> SG["SensorGuard (Zeitbudget)"]
+        FUS --> SG
+    end
+
+    DS1["DataSync (comProtokoll, seriell)"]
+    TEENSY <-->|"Position + Heading ↔ Befehle"| DS1
+    DS1 <--> ESP32
+
+    subgraph PARTNER["Partnerroboter (ESP32)"]
+        EL["ESP-NOW (esp_link)"]
+    end
+
+    ESP32 <-->|"Position, Ball, hasBall, Akkuspannung, Strategie"| EL
