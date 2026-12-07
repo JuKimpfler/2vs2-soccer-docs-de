@@ -35,6 +35,17 @@ Regeln:
 - Lies die betroffenen Stellen im Diff und im Kontext; die Doku beschreibt den echten Code - nichts erfinden.
 - Bestehende Seitenstruktur, Stil und MkDocs-Material-Features beibehalten; mkdocs.yml-Navigation nur ergaenzen, wenn neue Seiten hinzukommen.
 - Passe nur Doku-Inhalte unter `docs/` (und falls noetig `mkdocs.yml`) an.
+- UML-Diagramme (Klassen-, Sequenz-, Fluss- und Komponentendiagramme) pflege ausschliesslich als Mermaid-Quelltext in eigenen Dateien unter `docs/diagramme/<name>.mmd` (reines Mermaid, KEINE Codezaeune in der Datei). Erstelle KEINE Bilddateien oder extern gerenderte Grafiken.
+  - In der Markdown-Seite (z. B. `architektur.md`) bindest du jede Datei so ein (Quelltext NICHT direkt in die Seite kopieren):
+    ``` mermaid
+    --8<-- "diagramme/<name>.mmd"
+    ```
+  - Direkt unter dem Diagramm einen Download-Link ergaenzen, Pfad relativ zur Seite:
+    `[:material-download: `<name>`.mmd` herunterladen](diagramme/`<name>`.mmd){: download }`
+  - Beruehrt ein Commit Klassen, Datenstrukturen, Ablaeufe oder Kommunikationswege (z. B. DataSync/comProtokoll, SensorGuard, Taktik), aktualisiere das zugehoerige `.mmd`-Diagramm passend zum neuen Code.
+  - Existiert zu einem betroffenen Thema noch kein Diagramm und der Diff eignet sich dafuer (Klassenbeziehungen, Nachrichtenfolge, Zustandsuebergaenge), lege eine neue `.mmd`-Datei an und binde sie wie oben ein.
+  - Bestehende ASCII-Diagramme nur ersetzen, wenn du denselben Inhalt 1:1 als Mermaid abbildest.
+  - Halte die Mermaid-Syntax einfach und renderbar (keine exotischen Features, deutsche Labels erlaubt).
 - Beruehre NICHT: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Erstelle einen Draft-Pull-Request:
   - Branch: `copilot/docs-sync-<datum>`
@@ -53,6 +64,17 @@ Rules:
 - Keep the existing page structure, style, and MkDocs Material features; only add `mkdocs.yml` navigation entries when new pages are introduced.
 - Keep content in sync with the German counterpart repository `JuKimpfler/2vs2-soccer-docs-de` (public) - mirror its structure and page layout.
 - Only change docs content under `docs/` (and `mkdocs.yml` if needed).
+- Maintain UML diagrams (class, sequence, flow and component diagrams) exclusively as Mermaid source in dedicated files under `docs/diagramme/<name>.mmd` (pure Mermaid, NO code fences inside the file). Do NOT create image files or externally rendered graphics.
+  - In the Markdown page (e.g. `architektur.md`) embed each file like this (do NOT copy the source into the page):
+    ``` mermaid
+    --8<-- "diagramme/<name>.mmd"
+    ```
+  - Directly below the diagram add a download link, path relative to the page:
+    `[:material-download: `<name>`.mmd` herunterladen](diagramme/`<name>`.mmd){: download }`
+  - If a commit touches classes, data structures, flows or communication paths (e.g. DataSync/comProtokoll, SensorGuard, tactics), update the matching `.mmd` diagram to reflect the new code.
+  - If no diagram exists yet for an affected topic and the diff suits one (class relationships, message sequences, state transitions), create a new `.mmd` file and embed it as shown above.
+  - Only replace existing ASCII diagrams when you cover the same content 1:1 with Mermaid.
+  - Keep the Mermaid syntax simple and renderable (no exotic features, German labels are fine).
 - Do NOT touch: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Create a draft pull request:
   - Branch: `copilot/docs-sync-<date>`
