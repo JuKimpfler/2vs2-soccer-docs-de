@@ -77,22 +77,38 @@
 
     var gitgraph = create(graphHost, {
       template: window.GitgraphJS.templateExtend("metro", {
+        colors: ["#9e9e9e", "#b5b5b5", "#8a8a8a", "#c0c0c0"],
+        branch: {
+          lineWidth: 2,
+          spacing: 22,
+          label: { font: "9px sans-serif" },
+        },
         commit: {
-          dot: { size: 10 },
-          message: { displayHash: true },
+          spacing: 26,
+          dot: { size: 7 },
+          message: { displayHash: true, font: "10px sans-serif" },
         },
       }),
     });
     var master = gitgraph.branch("master");
+    var branchObjs = { master: master };
     var authors = {};
-    data.commits.forEach(function (c) {
+    function targetFor(c) {
+      var name = c.branch || "master";
+      if (!branchObjs[name]) {
+        var base = branchObjs[c.fork_from || "master"] || master;
+        branchObjs[name] = base.branch(name);
+      }
+      return branchObjs[name];
+    }
+    function commitOptions(c) {
       var author = c.author || "unbekannt";
       authors[author] = colorFor(author);
       var subject = c.subject || c.hash || "";
       if (author !== "unbekannt") {
         subject += "  ·  " + author;
       }
-      master.commit({
+      return {
         subject: subject,
         hash: c.hash || undefined,
         style: {
@@ -100,9 +116,22 @@
           messageColor: fgColor(),
           hashColor: mutedColor(),
         },
-      });
+      };
+    }
+    data.commits.forEach(function (c) {
+      var target = targetFor(c);
+      var srcName = c.merge_from;
+      if (srcName && srcName !== (c.branch || "master")) {
+        var src = branchObjs[srcName];
+        if (!src) {
+          src = master.branch(srcName);
+          branchObjs[srcName] = src;
+        }
+        target.merge({ branch: src, commitOptions: commitOptions(c) });
+      } else {
+        target.commit(commitOptions(c));
+      }
     });
-
     renderLegend(container, authors);
 
     if (data.older_until) {

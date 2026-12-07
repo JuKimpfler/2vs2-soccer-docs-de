@@ -238,7 +238,7 @@ def main():
         from generate_history_graph import generate
         history_commits = {}
         for key, cfg in GITLAB_PROJECTS.items():
-            since_hist = (now - timedelta(days=120)).isoformat()
+            since_hist = (now - timedelta(days=365)).isoformat()
             history_commits[key] = gitlab_commits(cfg["path"], cfg["ref"], since_hist, gl_token)
         json_files, table_text = generate(history_commits)
         json_blocks = "\n\n".join(

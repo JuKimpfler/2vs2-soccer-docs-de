@@ -57,3 +57,6 @@
   font-size: 0.64rem;
   color: var(--md-default-fg-color--light);
 }
+.gitgraph-scroll {
+  zoom: 0.85;
+}
