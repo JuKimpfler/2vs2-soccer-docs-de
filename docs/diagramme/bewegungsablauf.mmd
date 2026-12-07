@@ -1,0 +1,12 @@
+classDiagram
+    class systemlib
+    class Move
+    class MoveHooks
+    class ArrayPoint
+    class pathfinder
+
+    systemlib *-- Move : besitzt
+    systemlib ..> MoveHooks : verdrahtet in initialize
+    Move *-- MoveHooks : nutzt Hardware-Callbacks
+    Move --> ArrayPoint : verwaltet Punkt-Arrays
+    Move ..> pathfinder : A* fuer movePath

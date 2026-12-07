@@ -101,7 +101,7 @@ void loop() {
 5. `updateArray()` (< 1 µs), `updateLine()` (≈ 250 µs) — Linien-ADCs → LineDetector
 6. `readExpanders()` (≈ 200 µs) — Schalter/Taster/Start/RCJ, I2C-Zugriff im 50-ms-Takt
 7. `datasync.update()` (2–4 µs) — **Position/Heading vom ESP32 übernehmen**, `Motor_Speed*` = gemessene Drehzahlen
-8. `updateBallPath()` (A*-Pfadlänge zum Ball), Ballposition/`hasBall`, `updateTeamBall()` (eigener Ball, sonst Partner)
+8. `updateBallPath()` (A*-Pfadlänge zum Ball, Berechnung an `Move` delegiert), Ballposition/`hasBall`, `updateTeamBall()` (eigener Ball, sonst Partner)
 9. Akku-/Leistungswerte (Spielmodus 10 Hz); im Test-Modus zusätzlich die PDS-Telemetrie
 10. `updateHeadingController()` → `updateMotors()` (70–160 µs) → `kickUpdate(100)` — pflegt den 100-ms-Kicker-Impuls und setzt das Ausgangspin zuverlässig zurück
 11. `BNO_Calib`-Flag nach 200 ms zurücksetzen
@@ -145,7 +145,12 @@ if (p.Certainty > 0.5f) { /* Position ist belastbar */ }
 
 ### Bewegungsfunktionen — die Fahr-API
 
-Die Bewegungslogik liegt in der Library `lib/Move` (Klasse `Move`); `systemlib` stellt sie über Wrapper bereit. Details inkl. aller Parameter: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md).
+Die Bewegungslogik liegt in der Library `lib/Move` (Klasse `Move`); `systemlib` besitzt die Instanz und stellt sie über Wrapper bereit. Beim Initialisieren verbindet `systemlib` die Hardwarezugriffe für Position, Heading, Reglerausgang und Radbefehle über `MoveHooks`. So kann `Move` Bewegungen, Punkt-Arrays und A*-Pfadplanung implementieren, ohne direkt auf Sensoren oder Motor-Treiber zuzugreifen. Details inkl. aller Parameter: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md).
+
+``` mermaid
+--8<-- "diagramme/bewegungsablauf.mmd"
+```
+[:material-download: `bewegungsablauf.mmd` herunterladen](diagramme/bewegungsablauf.mmd){: download }
 
 ```
 movePath()              Pfadplanung: A* um Ball und Partner herum
