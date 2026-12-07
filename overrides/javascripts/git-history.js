@@ -1,0 +1,177 @@
+/*
+ * Aenderungshistorie: rendert die generierten JSON-Dateien
+ * (docs/diagramme/historie-<projekt>.json) als zwei getrennte Git-Graphen
+ * (Teensy / ESP32) mit GitGraph.js. Autor pro Farbe (Punkt + Legende) und Text.
+ */
+(function () {
+  "use strict";
+
+  var PALETTE = [
+    "#ef5350", "#42a5f5", "#66bb6a", "#ffa726", "#ab47bc", "#26c6da",
+    "#ffca28", "#ec407a", "#7e57c2", "#9ccc65", "#5c6bc0", "#ff7043",
+  ];
+  var UNKNOWN_COLOR = "#9e9e9e";
+  var cache = {};
+
+  function createGitgraphFn() {
+    return (window.GitgraphJS && window.GitgraphJS.createGitgraph) || window.createGitgraph;
+  }
+
+  function colorFor(author) {
+    if (!author || author === "unbekannt") {
+      return UNKNOWN_COLOR;
+    }
+    var h = 0;
+    for (var i = 0; i < author.length; i++) {
+      h = (h * 31 + author.charCodeAt(i)) >>> 0;
+    }
+    return PALETTE[h % PALETTE.length];
+  }
+
+  function isDark() {
+    return document.body.getAttribute("data-md-color-scheme") === "slate";
+  }
+
+  function fgColor() {
+    return isDark() ? "#e0e0e0" : "#2b2b2b";
+  }
+
+  function mutedColor() {
+    return isDark() ? "#a5a5a5" : "#6b6b6b";
+  }
+
+  function renderLegend(container, authors) {
+    var names = Object.keys(authors);
+    if (!names.length) {
+      return;
+    }
+    var legend = document.createElement("div");
+    legend.className = "gitgraph-legend";
+    names.sort(function (a, b) { return a.localeCompare(b, "de"); });
+    names.forEach(function (name) {
+      var item = document.createElement("span");
+      item.className = "gitgraph-legend-item";
+      var dot = document.createElement("span");
+      dot.className = "gitgraph-legend-dot";
+      dot.style.background = authors[name];
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(name));
+      legend.appendChild(item);
+    });
+    container.appendChild(legend);
+  }
+
+  function renderGraph(container, data) {
+    var create = createGitgraphFn();
+    if (!create) {
+      container.textContent = "GitGraph.js konnte nicht geladen werden - Tabelle unten als Fallback.";
+      return;
+    }
+    container.innerHTML = "";
+
+    var scroll = document.createElement("div");
+    scroll.className = "gitgraph-scroll";
+    var graphHost = document.createElement("div");
+    scroll.appendChild(graphHost);
+    container.appendChild(scroll);
+
+    var gitgraph = create(graphHost, {
+      template: window.GitgraphJS.templateExtend("metro", {
+        commit: {
+          dot: { size: 10 },
+          message: { displayHash: true },
+        },
+      }),
+    });
+    var master = gitgraph.branch("master");
+    var authors = {};
+    data.commits.forEach(function (c) {
+      var author = c.author || "unbekannt";
+      authors[author] = colorFor(author);
+      var subject = c.subject || c.hash || "";
+      if (author !== "unbekannt") {
+        subject += "  ·  " + author;
+      }
+      master.commit({
+        subject: subject,
+        hash: c.hash || undefined,
+        style: {
+          dotColor: authors[author],
+          messageColor: fgColor(),
+          hashColor: mutedColor(),
+        },
+      });
+    });
+
+    renderLegend(container, authors);
+
+    if (data.older_until) {
+      var note = document.createElement("p");
+      note.className = "gitgraph-note";
+      note.textContent = "\u00c4ltere Commits bis " + data.older_until + " nicht dargestellt.";
+      container.appendChild(note);
+    }
+    var link = document.createElement("p");
+    link.className = "gitgraph-note";
+    var a = document.createElement("a");
+    a.href = data.repo_url;
+    a.textContent = "Vollst\u00e4ndige Historie auf GitLab";
+    a.target = "_blank";
+    a.rel = "noopener";
+    link.appendChild(a);
+    container.appendChild(link);
+  }
+
+  function showError(container) {
+    container.innerHTML = "";
+    var note = document.createElement("p");
+    note.className = "gitgraph-note";
+    note.textContent = "Historie konnte nicht geladen werden - Tabelle unten als Fallback.";
+    container.appendChild(note);
+  }
+
+  function renderAll() {
+    var containers = document.querySelectorAll(".gitgraph-container");
+    if (!containers.length) {
+      return;
+    }
+    Array.prototype.forEach.call(containers, function (container) {
+      var src = container.getAttribute("data-src");
+      if (!src) {
+        return;
+      }
+      if (cache[src]) {
+        renderGraph(container, cache[src]);
+        return;
+      }
+      container.innerHTML = "";
+      var note = document.createElement("p");
+      note.className = "gitgraph-note";
+      note.textContent = "Historie wird geladen \u2026";
+      container.appendChild(note);
+      fetch(src, { credentials: "same-origin" })
+        .then(function (resp) {
+          if (!resp.ok) {
+            throw new Error(String(resp.status));
+          }
+          return resp.json();
+        })
+        .then(function (data) {
+          cache[src] = data;
+          renderGraph(container, data);
+        })
+        .catch(function () {
+          showError(container);
+        });
+    });
+  }
+
+  document$.subscribe(renderAll);
+
+  if (window.MutationObserver) {
+    new MutationObserver(renderAll).observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-md-color-scheme"],
+    });
+  }
+})();

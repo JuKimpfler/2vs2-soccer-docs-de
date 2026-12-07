@@ -1,0 +1,147 @@
+{
+  "project": "teensy_code",
+  "label": "Teensy",
+  "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/commits/master",
+  "commits": [
+    {
+      "hash": "0cb93ce1",
+      "subject": "lib/Move: Bewegungs-Library angelegt",
+      "author": "unbekannt",
+      "date": "",
+      "merge": false
+    },
+    {
+      "hash": "f4f6c067",
+      "subject": "README: Satzzeichen ergaenzt",
+      "author": "unbekannt",
+      "date": "",
+      "merge": false
+    },
+    {
+      "hash": "95dfdad8",
+      "subject": "Merge: Mistral/display-implement -> master",
+      "author": "unbekannt",
+      "date": "",
+      "merge": true
+    },
+    {
+      "hash": "affe3f00",
+      "subject": "Display-Implementierung",
+      "author": "unbekannt",
+      "date": "",
+      "merge": false
+    },
+    {
+      "hash": "226bfdf0",
+      "subject": "Long-Press-Button von 1500 ms auf 1000 ms",
+      "author": "unbekannt",
+      "date": "",
+      "merge": false
+    },
+    {
+      "hash": "1b580a35",
+      "subject": "Ballverarbeitung und Teamkommunikation verbessert",
+      "author": "unbekannt",
+      "date": "",
+      "merge": false
+    },
+    {
+      "hash": "95038ed6",
+      "subject": "Verteidiger-Logik und Ballanfahrtsstrategie verbessert",
+      "author": "unbekannt",
+      "date": "",
+      "merge": false
+    },
+    {
+      "hash": "835e0dbd",
+      "subject": "Veraltete Dokumentation entfernen",
+      "author": "unbekannt",
+      "date": "2026-12-01",
+      "merge": false
+    },
+    {
+      "hash": "ffb9c953",
+      "subject": "Merge: docs/remove-outdated -> master",
+      "author": "unbekannt",
+      "date": "2026-12-01",
+      "merge": true
+    },
+    {
+      "hash": "0bdd3f60",
+      "subject": "Sim-Tools aktualisiert",
+      "author": "unbekannt",
+      "date": "2026-12-03",
+      "merge": false
+    },
+    {
+      "hash": "e8662e93",
+      "subject": "Doku: moveToPointAvoid in movePath umbenannt",
+      "author": "unbekannt",
+      "date": "2026-12-03",
+      "merge": false
+    },
+    {
+      "hash": "866787aa",
+      "subject": "Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofort-Senden",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    },
+    {
+      "hash": "2a612b38",
+      "subject": "Motor-Zuordnung angepasst (motorne)",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    },
+    {
+      "hash": "3d88788c",
+      "subject": "Merge: vibe/adrc-aktiv -> master",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": true
+    },
+    {
+      "hash": "a0399116",
+      "subject": "systemlib: ADRC statt PID als Standard-Heading-Regler",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    },
+    {
+      "hash": "98cc9032",
+      "subject": "Merge: vibe/drehprofile-instant-slow -> master",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": true
+    },
+    {
+      "hash": "4409a525",
+      "subject": "systemlib: Slow-Heading-Regler beim Umschalten PID <-> ADRC",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    },
+    {
+      "hash": "da75c3a9",
+      "subject": "Doku: Drehprofile Instant/Slow (Bewegungsfunktionen.md, Lib-Move.md)",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    },
+    {
+      "hash": "7171d4d7",
+      "subject": "systemlib: Heading-Regler mit zweitem Dreh-Profil 'Slow'",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    },
+    {
+      "hash": "877a3dc8",
+      "subject": "Move/systemlib: Drehprofile Instant/Slow fuer die Drehregelung",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    }
+  ]
+}

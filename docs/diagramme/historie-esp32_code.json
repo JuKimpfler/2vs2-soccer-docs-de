@@ -1,0 +1,35 @@
+{
+  "project": "esp32_code",
+  "label": "ESP32",
+  "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/commits/master",
+  "commits": [
+    {
+      "hash": "56d92174",
+      "subject": "Merge: master synchronisiert",
+      "author": "unbekannt",
+      "date": "2026-12-03",
+      "merge": true
+    },
+    {
+      "hash": "9f58569d",
+      "subject": "Radar-Adressen angepasst",
+      "author": "unbekannt",
+      "date": "2026-12-03",
+      "merge": false
+    },
+    {
+      "hash": "6fd3db2d",
+      "subject": "Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofort-Senden",
+      "author": "unbekannt",
+      "date": "2026-12-04",
+      "merge": false
+    },
+    {
+      "hash": "d5b3cf53",
+      "subject": "enum.h an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=HR)",
+      "author": "unbekannt",
+      "date": "2026-12-05",
+      "merge": false
+    }
+  ]
+}

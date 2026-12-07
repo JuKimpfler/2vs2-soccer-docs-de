@@ -48,13 +48,13 @@ Regeln:
   - Bestehende ASCII-Diagramme nur ersetzen, wenn du denselben Inhalt 1:1 als Mermaid abbildest.
   - Halte die Mermaid-Syntax einfach und renderbar (keine exotischen Features, deutsche Labels erlaubt).
   - KEINE Semikolons in Mermaid-Nachrichten-/Labeltexten: In `sequenceDiagram` ist `;` ein Anweisungstrenner und fuehrt zu einem Parse-Fehler (Stattdessen Gedankenstrich oder Komma verwenden). Semikolons sind nur innerhalb von `classDiagram`-Members zulässig.
-- Aenderungshistorie (Changelog): Das Tool `.github/scripts/generate_history_graph.py` generiert den
-  gitGraph und die Changelog-Tabelle automatisch aus der echten GitLab-Commit-History. Der Issue-Abschnitt
-  "Vom Tool generierte Aenderungshistorie" enthaelt die fertigen Inhalte - kopiere sie 1:1:
-  `docs/diagramme/aenderungshistorie.mmd` (kompletter Dateiinhalt) und die Tabellenzeilen in
-  `docs/aenderungen.md` unter "Letzte Aenderungen (kurz)" (Spaltenkopf und sonstige Seite bleiben unveraendert).
-  Das Diagramm NICHT von Hand umbauen oder umbenennen; die klaren Labels (Merge: <branch> -> master,
-  unklare Titel wie "sim" uebersetzt) kommen aus dem Tool.
+- Aenderungshistorie (Changelog): Das Tool `.github/scripts/generate_history_graph.py` generiert die
+  Changelog-Tabelle und die GitGraph.js-JSON-Dateien automatisch aus der echten GitLab-Commit-History. Der
+  Issue-Abschnitt "Vom Tool generierte Aenderungshistorie" enthaelt die fertigen Inhalte - kopiere sie 1:1:
+  `docs/diagramme/historie-teensy_code.json` und `docs/diagramme/historie-esp32_code.json` (jeweils kompletter
+  Dateiinhalt) und die Tabellenzeilen in `docs/aenderungen.md` unter "Letzte Aenderungen (kurz)" (Spaltenkopf
+  und sonstige Seite bleiben unveraendert). Aendere NICHT die `<div class="gitgraph-container" ...>`-Einbindungen,
+  das Rendering (GitGraph.js, Autor-Farben und -Namen) passiert im Browser.
 - Beruehre NICHT: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Erstelle einen Draft-Pull-Request:
   - Branch: `copilot/docs-sync-<datum>`
@@ -86,13 +86,13 @@ Rules:
   - Only replace existing ASCII diagrams when you cover the same content 1:1 with Mermaid.
   - Keep the Mermaid syntax simple and renderable (no exotic features, German labels are fine).
   - NO semicolons in Mermaid message/label text: in `sequenceDiagram`, `;` is a statement separator and causes a parse error (use an em dash or comma instead). Semicolons are only allowed inside `classDiagram` members.
-- Change history (changelog): The tool `.github/scripts/generate_history_graph.py` generates the gitGraph and
-  the changelog table automatically from the real GitLab commit history. The issue section
+- Change history (changelog): The tool `.github/scripts/generate_history_graph.py` generates the
+  changelog table and the GitGraph.js JSON files automatically from the real GitLab commit history. The issue section
   "Vom Tool generierte Aenderungshistorie" contains the ready-made content - copy it 1:1 into
-  `docs/diagramme/aenderungshistorie.mmd` (complete file content) and into the table rows in
-  `docs/aenderungen.md` under "Letzte Aenderungen (kurz)" (keep the column header and the rest of the page unchanged).
-  Do NOT rebuild or rename the diagram by hand; the clear labels (Merge: <branch> -> master, translated
-  vague titles like "sim") come from the tool.
+  `docs/diagramme/historie-teensy_code.json` and `docs/diagramme/historie-esp32_code.json` (each complete file
+  content) and into the table rows in `docs/aenderungen.md` under "Letzte Aenderungen (kurz)" (keep the column
+  header and the rest of the page unchanged). Do NOT modify the `<div class="gitgraph-container" ...>` embeds;
+  rendering (GitGraph.js, author colors and names) happens in the browser.
 - Do NOT touch: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Create a draft pull request:
   - Branch: `copilot/docs-sync-<date>`
@@ -240,15 +240,19 @@ def main():
         for key, cfg in GITLAB_PROJECTS.items():
             since_hist = (now - timedelta(days=120)).isoformat()
             history_commits[key] = gitlab_commits(cfg["path"], cfg["ref"], since_hist, gl_token)
-        mmd_text, table_text = generate(history_commits)
+        json_files, table_text = generate(history_commits)
+        json_blocks = "\n\n".join(
+            f"Ersetze den Inhalt von `docs/diagramme/{name}` UNVERAENDERT durch:\n\n"
+            "```json\n" + content + "```"
+            for name, content in sorted(json_files.items())
+        )
         history_section = (
             "## Vom Tool generierte Aenderungshistorie\n\n"
-            "Ersetze den Inhalt von `docs/diagramme/aenderungshistorie.mmd` UNVERAENDERT durch:\n\n"
-            "```\n" + mmd_text + "```\n\n"
+            + json_blocks + "\n\n"
             "Ersetze in `docs/aenderungen.md` unter \"Letzte Aenderungen (kurz)\" alle Tabellenzeilen "
             "UNVERAENDERT durch (Spaltenkopf stehen lassen):\n\n"
-            "| Datum | Projekt | Commit | Aenderung (kurz) |\n"
-            "|---|---|---|---|\n" + table_text + "\n"
+            "| Datum | Projekt | Commit | Autor | Aenderung (kurz) |\n"
+            "|---|---|---|---|---|\n" + table_text + "\n"
         )
     except Exception as exc:
         print(f"WARNUNG: Aenderungshistorie konnte nicht generiert werden: {exc}", file=sys.stderr)
