@@ -1,41 +1,43 @@
-%% Änderungshistorie der GitLab-Repos (teensy_code = main, esp32_code = Branch)
-%% Vom Docs-Sync-Service fortgeschrieben; Labels: <shortid> <kurze klare Beschreibung>
+%% Automatisch generiert von .github/scripts/generate_history_graph.py - nicht von Hand editieren.
+%% teensy_code = GitLab master (Teensy), esp32_code = GitLab master (ESP32)
+%%{init: {'gitGraph': {'mainBranchName': 'teensy_code', 'parallelCommits': true, 'rotateCommitLabel': false}}}%%
 gitGraph
-    commit id: "226bfdf0 Long-Press-Button 1500 auf 1000 ms"
-    commit id: "affe3f00 Display-Änderung"
-    commit id: "95dfdad8 Merge: Mistral/display-implement → master"
-    commit id: "ffb9c953 Merge: docs/remove-outdated → master"
-    branch esp32_code
-    checkout esp32_code
-    commit id: "8ee23253 Radar-Adressen angepasst"
-    commit id: "b331c4e7 Teensy-zu-ESP-Link aufgebaut"
-    checkout main
-    commit id: "f4f6c067 README Satzzeichen (Sync-Testlauf)"
-    checkout esp32_code
-    commit id: "2fb1d343 Radar-Setup"
-    commit id: "86b13cb7 SensorGuard + Zykluszeit-Optimierung"
-    commit id: "c076d34d Serielle Tests"
-    checkout main
-    commit id: "0cb93ce1 lib/Move angelegt (moveToPoint, Speed-Pattern, Punkt-Array)"
-    commit id: "3b20633e systemlib: Bewegung auf lib/Move umgestellt (1)"
-    commit id: "e2a4ac3c systemlib: Fahrfunktionen als Move-Wrapper (2)"
-    commit id: "dd388ee8 systemlib: alten Fahr-Code entfernt (3)"
-    commit id: "5e27beb8 systemlib: Pfadplanung + updateBallPath entfernt (4)"
-    commit id: "51622c02 systemlib: letzten alten Fahr-Code entfernt (5)"
-    commit id: "6921f652 systemlib: Leerzeilen aufgeräumt (6)"
-    commit id: "f1d82fe6 moveToPointAvoid in movePath umbenannt"
+    commit id: "Aeltere Commits bis 2026-11-28 zusammengefasst"
+    commit id: "95038ed6 Verteidiger-Logik und Ballanfahrtsstrategie verbessert"
+    commit id: "1b580a35 Ballverarbeitung und Teamkommunikation verbessert"
+    commit id: "226bfdf0 Long-Press-Button von 1500 ms auf 1000 ms"
+    commit id: "affe3f00 Display-Implementierung"
+    commit id: "95dfdad8 Merge: Mistral/display-implement -> master" type: HIGHLIGHT
+    commit id: "835e0dbd Veraltete Dokumentation entfernen"
+    commit id: "ffb9c953 Merge: docs/remove-outdated -> master" type: HIGHLIGHT
+    commit id: "f4f6c067 README: Satzzeichen ergaenzt (Testlauf fuer GitHub-Docs-Syn…"
+    commit id: "0cb93ce1 lib/Move: Bewegungs-Library angelegt (moveToPoint, Speed-Pa…"
+    commit id: "3b20633e systemlib: Bewegung auf die Library lib/Move umgestellt (Te…"
+    commit id: "e2a4ac3c systemlib: Faehrfunktionen als Wrapper auf Move (Teil 2)"
+    commit id: "dd388ee8 systemlib: alten Fahr-Code entfernt (Teil 3)"
+    commit id: "5e27beb8 systemlib: Pfadplanung und alte updateBallPath()-Implementi…"
+    commit id: "51622c02 systemlib: letzten alten Fahr-Code entfernt (Teil 5)"
+    commit id: "6921f652 systemlib: Leerzeilen an den Nahtstellen aufgeraeumt (Teil…"
+    commit id: "f1d82fe6 moveToPointAvoid() in movePath() umbenannt: Aufrufer angepa…"
     commit id: "9c7f704f Sim baut direkt gegen lib/Move"
     commit id: "e8662e93 Doku: moveToPointAvoid in movePath umbenannt"
     commit id: "0bdd3f60 Sim-Tools aktualisiert"
+    branch esp32_code order: 2
     checkout esp32_code
     commit id: "9f58569d Radar-Adressen angepasst"
-    commit id: "56d92174 Merge: remote master übernommen"
-    checkout main
-    commit id: "98cc9032 Merge: vibe/drehprofile-instant-slow → master"
-    commit id: "3d88788c Merge: vibe/adrc-aktiv → master"
-    commit id: "2a612b38 Motor-Zuordnung (motorne)"
-    commit id: "866787aa Link Teensy-ESP: Prioritäten + Sendebudget"
+    commit id: "56d92174 Merge: master synchronisiert" type: HIGHLIGHT
+    checkout teensy_code
+    commit id: "877a3dc8 Move/systemlib: Drehprofile Instant/Slow fuer die Drehregel…"
+    commit id: "7171d4d7 systemlib: Heading-Regler mit zweitem Dreh-Profil 'Slow' (I…"
+    commit id: "da75c3a9 Doku: Drehprofile Instant/Slow (Bewegungsfunktionen.md, Lib…"
+    commit id: "4409a525 systemlib: Slow-Heading-Regler beim Umschalten PID <-> ADRC…"
+    commit id: "98cc9032 Merge: vibe/drehprofile-instant-slow -> master" type: HIGHLIGHT
+    commit id: "a0399116 systemlib: ADRC statt PID als Standard-Heading-Regler (useA…"
+    commit id: "3d88788c Merge: vibe/adrc-aktiv -> master" type: HIGHLIGHT
+    commit id: "2a612b38 Motor-Zuordnung angepasst (motorne)"
     checkout esp32_code
-    commit id: "6fd3db2d Link Teensy-ESP: Prioritäten + Sendebudget"
-    commit id: "d5b3cf53 enum.h an Teensy angeglichen (Motor-Zuordnung)"
-    checkout main
+    commit id: "6fd3db2d Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor…"
+    checkout teensy_code
+    commit id: "866787aa Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor…"
+    checkout esp32_code
+    commit id: "d5b3cf53 enum.h an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=H…"
