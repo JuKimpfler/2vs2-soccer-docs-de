@@ -36,10 +36,6 @@
     return isDark() ? "#e0e0e0" : "#2b2b2b";
   }
 
-  function mutedColor() {
-    return isDark() ? "#a5a5a5" : "#6b6b6b";
-  }
-
   function renderLegend(container, authors) {
     var names = Object.keys(authors);
     if (!names.length) {
@@ -86,7 +82,7 @@
         commit: {
           spacing: 26,
           dot: { size: 7 },
-          message: { displayHash: true, font: "10px sans-serif" },
+          message: { displayHash: true, displayAuthor: false, font: "10px sans-serif" },
         },
       }),
     });
@@ -110,11 +106,12 @@
       }
       return {
         subject: subject,
+        author: author === "unbekannt" ? undefined : author,
         hash: c.hash || undefined,
         style: {
-          dotColor: authors[author],
-          messageColor: fgColor(),
-          hashColor: mutedColor(),
+          color: authors[author],
+          dot: { color: authors[author] },
+          message: { color: fgColor() },
         },
       };
     }
