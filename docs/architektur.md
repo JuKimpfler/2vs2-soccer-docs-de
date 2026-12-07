@@ -30,6 +30,15 @@ Die Aufteilung folgt dem Code: alles, was Zeitbudgets auf dem Teensy braucht (Ta
 
 Das serielle Paketformat bleibt 8 Byte. Geänderte Werte werden nach ihrer `SyncPrio` eingereiht und vom Scheduler nach frühester Deadline gesendet; Mindestabstände pro Wert begrenzen häufige Änderungen. Ein Token-Bucket begrenzt die Senderate standardmäßig auf **40.000 Byte/s** mit **80 Byte Burst**. Vor dem Schreiben prüft der Sender `availableForWrite()`, damit ein voller TX-Puffer den Loop nicht blockiert. Die Prioritätsklassen reichen von CRITICAL (z. B. Position, Heading, Raddrehzahlen) über HIGH (Zustände und Ballposition) und NORMAL (Partnerdaten) bis LOW (Diagnosewerte wie Zykluszeiten und Akkuspannung).
 
+Die Standardwerte für Mindestabstand und Deadline sind:
+
+| Priorität | Mindestabstand pro Wert | Deadline |
+|---|---:|---:|
+| CRITICAL | 2 ms | 3 ms |
+| HIGH | 5 ms | 15 ms |
+| NORMAL | 20 ms | 60 ms |
+| LOW | 100 ms | 400 ms |
+
 ``` mermaid
 --8<-- "diagramme/datasync-sequenz.mmd"
 ```
