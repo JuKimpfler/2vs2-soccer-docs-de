@@ -14,18 +14,18 @@
 
 | Datum | Projekt | Commit | Änderung (kurz) |
 |---|---|---|---|
-| 2026-12-05 | esp32_code | `d5b3cf53` | `enum.h` an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=HL, MO3=VR, MO4=HR) |
-| 2026-12-04 | teensy_code | `866787aa` | Link Teensy↔ESP: Prioritäten und Sendebudget statt Sofortsenden |
-| 2026-12-04 | esp32_code | `6fd3db2d` | Link Teensy↔ESP: Prioritäten und Sendebudget statt Sofortsenden |
-| 2026-12-04 | teensy_code | `2a612b38` | Motor-Zuordnung angepasst („motorne") |
-| 2026-12-04 | teensy_code | `3d88788c` | Merge: ADRC-Regler aktiviert (`vibe/adrc-aktiv`) |
-| 2026-12-04 | teensy_code | `98cc9032` | Merge: Drehprofile Instant/Slow (`vibe/drehprofile-instant-slow`) |
+| 2026-12-05 | esp32_code | `d5b3cf53` | enum.h an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=H… |
+| 2026-12-04 | teensy_code | `866787aa` | Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor… |
+| 2026-12-04 | esp32_code | `6fd3db2d` | Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor… |
+| 2026-12-04 | teensy_code | `2a612b38` | Motor-Zuordnung angepasst (motorne) |
+| 2026-12-04 | teensy_code | `3d88788c` | Merge: vibe/adrc-aktiv -> master |
+| 2026-12-04 | teensy_code | `a0399116` | systemlib: ADRC statt PID als Standard-Heading-Regler (useA… |
+| 2026-12-04 | teensy_code | `98cc9032` | Merge: vibe/drehprofile-instant-slow -> master |
+| 2026-12-04 | teensy_code | `4409a525` | systemlib: Slow-Heading-Regler beim Umschalten PID <-> ADRC… |
+| 2026-12-04 | teensy_code | `da75c3a9` | Doku: Drehprofile Instant/Slow (Bewegungsfunktionen.md, Lib… |
+| 2026-12-04 | teensy_code | `7171d4d7` | systemlib: Heading-Regler mit zweitem Dreh-Profil 'Slow' (I… |
+| 2026-12-04 | teensy_code | `877a3dc8` | Move/systemlib: Drehprofile Instant/Slow fuer die Drehregel… |
+| 2026-12-03 | esp32_code | `56d92174` | Merge: master synchronisiert |
 | 2026-12-03 | esp32_code | `9f58569d` | Radar-Adressen angepasst |
 | 2026-12-03 | teensy_code | `0bdd3f60` | Sim-Tools aktualisiert |
-| 2026-12-03 | teensy_code | `f1d82fe6` | `moveToPointAvoid()` in `movePath()` umbenannt (inkl. Aufrufer) |
-| 2026-12-03 | teensy_code | `0cb93ce1`–`6921f652` | Umstellung: Bewegung in neue Library `lib/Move` ausgelagert, alter Fahr-Code aus `systemlib` entfernt |
-| 2026-12-01 | teensy_code | `f4f6c067` | README Satzzeichen (Testlauf für den GitHub-Docs-Sync) |
-| 2026-11-29 | teensy_code | `95dfdad8` | Merge: Display-Implementierung (`Mistral/display-implement`) |
-| 2026-11-28 | teensy_code | `226bfdf0` | Long-Press-Button: 1500 ms → 1000 ms |
-| 2026-11-25 | esp32_code | `b331c4e7` | Teensy-zu-ESP-Link aufgebaut |
-| 2026-11-23 | esp32_code | `8ee23253` | Radar-Adressen angepasst |
+| 2026-12-03 | teensy_code | `e8662e93` | Doku: moveToPointAvoid in movePath umbenannt |

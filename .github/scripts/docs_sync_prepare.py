@@ -48,14 +48,13 @@ Regeln:
   - Bestehende ASCII-Diagramme nur ersetzen, wenn du denselben Inhalt 1:1 als Mermaid abbildest.
   - Halte die Mermaid-Syntax einfach und renderbar (keine exotischen Features, deutsche Labels erlaubt).
   - KEINE Semikolons in Mermaid-Nachrichten-/Labeltexten: In `sequenceDiagram` ist `;` ein Anweisungstrenner und fuehrt zu einem Parse-Fehler (Stattdessen Gedankenstrich oder Komma verwenden). Semikolons sind nur innerhalb von `classDiagram`-Members zulässig.
-- Aenderungshistorie (Changelog) pflegen:
-  - `docs/diagramme/aenderungshistorie.mmd` ist ein `gitGraph`-Diagramm: Branch `main` = teensy_code, Branch `esp32_code` = esp32_code. Fuege dort fuer JEDEN neuen GitLab-Commit einen Eintrag chronologisch an:
-    `commit id: "<shortid> <kurze klare Beschreibung>"` (z. B. `"d5b3cf53 Motor-Zuordnung in enum.h angeglichen"`).
-  - Merge-Commits markieren als `commit id: "<shortid> Merge: <branch> -> master"` (mit `merge`-Angabe an der richtigen Stelle im Graphen).
-  - Labels maximal ca. 50 Zeichen; unklare Commit-Titel (z. B. "sim", "radar addr") in eine aussagekraeftige deutsche Kurzbeschreibung uebersetzen - aus dem Diff ableiten, nicht raten.
-  - Wird der Graph zu gross (mehr als ca. 60 Commits), ersetze die aeltesten Eintraege durch einen zusammenfassenden Commit (z. B. `commit id: "Aeltere Commits bis 2026-11-30 zusammengefasst"`).
-  - Auf der Seite `aenderungen.md`: Das Diagramm per Snippet einbinden (wie oben) + Download-Link; darunter die Tabelle "Letzte Aenderungen (kurz)" aktualisieren (max. 15 Zeilen, neueste zuerst): Datum | Projekt | Commit (Short-ID) | Aenderung kurz. Alte Zeilen entfernen.
-  - Nav-Eintrag `Aenderungen` in `mkdocs.yml` bleibt bestehen; keine neue Seite anlegen, nur diese beiden Dateien fortfuehren.
+- Aenderungshistorie (Changelog): Das Tool `.github/scripts/generate_history_graph.py` generiert den
+  gitGraph und die Changelog-Tabelle automatisch aus der echten GitLab-Commit-History. Der Issue-Abschnitt
+  "Vom Tool generierte Aenderungshistorie" enthaelt die fertigen Inhalte - kopiere sie 1:1:
+  `docs/diagramme/aenderungshistorie.mmd` (kompletter Dateiinhalt) und die Tabellenzeilen in
+  `docs/aenderungen.md` unter "Letzte Aenderungen (kurz)" (Spaltenkopf und sonstige Seite bleiben unveraendert).
+  Das Diagramm NICHT von Hand umbauen oder umbenennen; die klaren Labels (Merge: <branch> -> master,
+  unklare Titel wie "sim" uebersetzt) kommen aus dem Tool.
 - Beruehre NICHT: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Erstelle einen Draft-Pull-Request:
   - Branch: `copilot/docs-sync-<datum>`
@@ -87,14 +86,13 @@ Rules:
   - Only replace existing ASCII diagrams when you cover the same content 1:1 with Mermaid.
   - Keep the Mermaid syntax simple and renderable (no exotic features, German labels are fine).
   - NO semicolons in Mermaid message/label text: in `sequenceDiagram`, `;` is a statement separator and causes a parse error (use an em dash or comma instead). Semicolons are only allowed inside `classDiagram` members.
-- Maintain the change history (changelog):
-  - `docs/diagramme/aenderungshistorie.mmd` is a `gitGraph` diagram: branch `main` = teensy_code, branch `esp32_code` = esp32_code. For EVERY new GitLab commit, append a chronological entry there:
-    `commit id: "<shortid> <short clear description>"` (e.g. `"d5b3cf53 Motor mapping aligned in enum.h"`).
-  - Mark merge commits as `commit id: "<shortid> Merge: <branch> -> master"` (with the `merge` keyword at the right place in the graph).
-  - Labels max ~50 characters; translate unclear commit titles (e.g. "sim", "radar addr") into a meaningful short German description - derive it from the diff, do not guess.
-  - When the graph grows too large (more than ~60 commits), replace the oldest entries with a summary commit (e.g. `commit id: "Older commits until 2026-11-30 summarized"`).
-  - On the page `aenderungen.md`: embed the diagram via snippet (as above) + download link; below it update the table "Letzte Aenderungen (kurz)" (max 15 rows, newest first): date | project | commit short id | short change description. Remove old rows.
-  - The `Aenderungen` nav entry in `mkdocs.yml` stays; do not create a new page, only maintain these two files.
+- Change history (changelog): The tool `.github/scripts/generate_history_graph.py` generates the gitGraph and
+  the changelog table automatically from the real GitLab commit history. The issue section
+  "Vom Tool generierte Aenderungshistorie" contains the ready-made content - copy it 1:1 into
+  `docs/diagramme/aenderungshistorie.mmd` (complete file content) and into the table rows in
+  `docs/aenderungen.md` under "Letzte Aenderungen (kurz)" (keep the column header and the rest of the page unchanged).
+  Do NOT rebuild or rename the diagram by hand; the clear labels (Merge: <branch> -> master, translated
+  vague titles like "sim") come from the tool.
 - Do NOT touch: `.doc-sync/state.json`, `.github/`, `workflow/`.
 - Create a draft pull request:
   - Branch: `copilot/docs-sync-<date>`
@@ -233,6 +231,29 @@ def main():
 
     print(f"{total_new} neue Commits gefunden, erstelle Issue ...")
 
+    # Aenderungshistorie (gitGraph + Tabelle) automatisch aus der Commit-History generieren
+    history_section = ""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from generate_history_graph import generate
+        history_commits = {}
+        for key, cfg in GITLAB_PROJECTS.items():
+            since_hist = (now - timedelta(days=120)).isoformat()
+            history_commits[key] = gitlab_commits(cfg["path"], cfg["ref"], since_hist, gl_token)
+        mmd_text, table_text = generate(history_commits)
+        history_section = (
+            "## Vom Tool generierte Aenderungshistorie\n\n"
+            "Ersetze den Inhalt von `docs/diagramme/aenderungshistorie.mmd` UNVERAENDERT durch:\n\n"
+            "```\n" + mmd_text + "```\n\n"
+            "Ersetze in `docs/aenderungen.md` unter \"Letzte Aenderungen (kurz)\" alle Tabellenzeilen "
+            "UNVERAENDERT durch (Spaltenkopf stehen lassen):\n\n"
+            "| Datum | Projekt | Commit | Aenderung (kurz) |\n"
+            "|---|---|---|---|\n" + table_text + "\n"
+        )
+    except Exception as exc:
+        print(f"WARNUNG: Aenderungshistorie konnte nicht generiert werden: {exc}", file=sys.stderr)
+
+
     title = f"Docs-Sync {now.strftime('%Y-%m-%d')}: {total_new} neue GitLab-Commits"
     instructions = ISSUE_INSTRUCTIONS_DE if language == "de" else ISSUE_INSTRUCTIONS_EN
 
@@ -242,6 +263,8 @@ def main():
         "---\n\n"
         "## GitLab-Aenderungen\n\n"
     )
+    if history_section:
+        header += history_section + "\n---\n\n"
 
     sections = []
     for key in ("teensy_code", "esp32_code"):
