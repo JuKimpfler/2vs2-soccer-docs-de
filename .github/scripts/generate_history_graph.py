@@ -36,9 +36,9 @@ PROJECTS = {
     "esp32_code": "koalas/2vs2_soccer/esp32_code",
 }
 PROJECT_LABELS = {"teensy_code": "Teensy", "esp32_code": "ESP32"}
-MAX_COMMITS = int(os.environ.get("HISTORY_MAX_COMMITS", "20"))  # je Projekt
+MAX_COMMITS = int(os.environ.get("HISTORY_MAX_COMMITS", "40"))  # je Projekt
 TABLE_ROWS = int(os.environ.get("HISTORY_TABLE_ROWS", "15"))
-SUBJECT_MAX = 70
+SUBJECT_MAX = 60
 UNKNOWN_AUTHOR = "unbekannt"
 
 # Bekannte kryptische Commit-Titel -> klare Kurzbeschreibung (Deutsch).
@@ -71,6 +71,7 @@ def normalize_commit(c):
         "title": (c.get("title") or "").strip(),
         "author": author or UNKNOWN_AUTHOR,
         "committed_date": c.get("committed_date") or c.get("committedDate") or c.get("created_at") or "",
+        "parents": list(c.get("parent_ids") or c.get("parentIds") or c.get("parents") or []),
     }
 
 
@@ -94,7 +95,7 @@ def clean_label(title):
     return t
 
 
-def fetch_commits(project_path, token, days=120):
+def fetch_commits(project_path, token, days=365):
     """Holt Commits (neueste zuerst) direkt von GitLab."""
     since = (datetime.now(tz=timezone.utc) - timedelta(days=days)).isoformat()
     url = f"{GITLAB_HOST}/api/v4/projects/{urllib.parse.quote(project_path, safe='')}/repository/commits"
@@ -103,6 +104,116 @@ def fetch_commits(project_path, token, days=120):
     req.add_header("PRIVATE-TOKEN", token)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
+
+
+def _merge_source_branch(commit):
+    """Quell-Branch eines Merge-Commits aus dem Label, sonst synthetischer Name.
+
+    "Merge: X synchronisiert" (master in einen Zweig uebernommen) liefert
+    "master" - d. h. kein eigener Zweig, wird als normaler Commit gerendert.
+    """
+    t = clean_label(commit["title"])
+    m = re.match(r"Merge: (.+) synchronisiert$", t)
+    if m:
+        return "master"
+    m = re.match(r"Merge: (.+) -> (.+)$", t)
+    if m:
+        src = m.group(1).strip()
+        if src not in ("master", "origin/master"):
+            return src
+    return f"branch-{commit['short_id'][:4]}"
+
+
+def assign_topology(items):
+    """Rekonstruiert Branches/Merges aus den Parent-Beziehungen.
+
+    items: chronologisch (aelteste zuerst). Setzt je Commit 'branch',
+    'fork_from' (nur beim ersten Commit eines Zweigs) und 'merge_from'
+    (nur bei Merge-Commits). Lines laufen ueber First-Parents, Seiten-Zweige
+    werden rekursiv ueber die zweiten Eltern abgestiegen.
+    """
+    for c in items:
+        c["branch"] = "master"
+        c["fork_from"] = None
+        c["merge_from"] = None
+    if not items:
+        return
+    by_sha = {c["short_id"]: c for c in items}
+    assigned = set()
+    fork_base = {}
+
+    def walk_chain(sha, branch, fork_from):
+        # Erst die komplette First-Parent-Kette zuordnen, dann die
+        # Seitenzweige der gesammelten Merges (aelteste zuerst) rekursiv
+        # absteigen - endet am Fork-Punkt, der dem uebergeordneten Zweig
+        # gehoert und damit schon zugeordnet ist.
+        if branch not in fork_base:
+            fork_base[branch] = fork_from
+        merges = []
+        while sha and sha in by_sha and sha not in assigned:
+            c = by_sha[sha]
+            assigned.add(sha)
+            c["branch"] = branch
+            if len(c["parents"]) >= 2:
+                merges.append(c)
+            sha = c["parents"][0] if c["parents"] else None
+        for c in reversed(merges):
+            sub = _merge_source_branch(c)
+            if sub not in ("master", branch):
+                c["merge_from"] = sub
+                walk_chain(c["parents"][1], sub, branch)
+
+    # First-Parent-Kette vom Head absteigen (= master im Fenster)
+    head = items[-1]
+    walk_chain(head["short_id"], "master", None)
+
+    # Rest (z. B. Zweige, deren Merge ausserhalb des Fensters liegt)
+    for c in items:
+        if c["short_id"] not in assigned:
+            if len(c["parents"]) >= 2:
+                src = _merge_source_branch(c)
+                c["merge_from"] = src if src != "master" else None
+                walk_chain(c["short_id"], src, "master")
+            else:
+                walk_chain(c["short_id"], "master", None)
+
+    # fork_from auf den chronologisch ersten Commit jedes Zweigs setzen
+    for c in items:
+        c["fork_from"] = None
+    earliest = {}
+    for c in items:
+        b = c["branch"]
+        if b != "master" and (b not in earliest or c["committed_date"] < earliest[b]["committed_date"]):
+            earliest[b] = c
+    for b, c in earliest.items():
+        c["fork_from"] = fork_base.get(b) or "master"
+
+
+def order_for_render(items):
+    """Stellt sicher, dass Commits eines Zweigs vor seinem Merge-Commit stehen."""
+    ops = list(items)
+    for _ in range(10):
+        moved = False
+        pos = {c["short_id"]: i for i, c in enumerate(ops)}
+        for merge in ops:
+            src = merge.get("merge_from")
+            if not src:
+                continue
+            late = [c for c in ops if c["branch"] == src and pos[c["short_id"]] > pos[merge["short_id"]]]
+            if not late:
+                continue
+            merge_pos = pos[merge["short_id"]]
+            moving = [c for c in ops if c["branch"] == src and pos[c["short_id"]] > merge_pos]
+            for c in moving:
+                ops.remove(c)
+            insert_at = pos[merge["short_id"]] - len(moving)
+            for offset, c in enumerate(moving):
+                ops.insert(insert_at + offset, c)
+            moved = True
+            break
+        if not moved:
+            break
+    return ops
 
 
 def generate(commits_by_project):
@@ -120,6 +231,8 @@ def generate(commits_by_project):
             older_until = items[MAX_COMMITS]["committed_date"][:10] or items[MAX_COMMITS - 1]["committed_date"][:10]
             items = items[:MAX_COMMITS]
         items.reverse()  # chronologisch (aelteste zuerst) fuer GitGraph.js
+        assign_topology(items)
+        items = order_for_render(items)
 
         data = {
             "project": project,
@@ -131,7 +244,9 @@ def generate(commits_by_project):
                     "subject": clean_label(c["title"]),
                     "author": c["author"],
                     "date": c["committed_date"][:10],
-                    "merge": clean_label(c["title"]).lower().startswith("merge"),
+                    "branch": c["branch"],
+                    "fork_from": c["fork_from"],
+                    "merge_from": c["merge_from"],
                 }
                 for c in items
             ],

@@ -8,28 +8,36 @@
       "subject": "Merge: master synchronisiert",
       "author": "unbekannt",
       "date": "2026-12-03",
-      "merge": true
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
     },
     {
       "hash": "9f58569d",
       "subject": "Radar-Adressen angepasst",
       "author": "unbekannt",
       "date": "2026-12-03",
-      "merge": false
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
     },
     {
       "hash": "6fd3db2d",
-      "subject": "Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofort-Senden",
+      "subject": "Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor…",
       "author": "unbekannt",
       "date": "2026-12-04",
-      "merge": false
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
     },
     {
       "hash": "d5b3cf53",
-      "subject": "enum.h an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=HR)",
+      "subject": "enum.h an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=H…",
       "author": "unbekannt",
       "date": "2026-12-05",
-      "merge": false
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
     }
   ]
 }
