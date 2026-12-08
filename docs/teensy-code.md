@@ -1,6 +1,6 @@
 # Teensy-Code
 
-Repo: [koalas/2vs2_soccer/teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) (Branch `master`)
+Repo: koalas/2vs2_soccer/teensy_code (Branch `master`)
 
 PlatformIO-Projekt für den **Teensy 4.0**. Dieses Kapitel deckt Projektstruktur, Build-System, CI und die `systemlib` ab. Die Taktik selbst ist im eigenen Kapitel [Teensy-Taktik im Detail](teensy-taktik.md) beschrieben.
 
@@ -63,9 +63,9 @@ extra_script.py         registriert Custom Targets (Build+BT-Upload Node1/2/beid
 
 Die ausführliche Doku liegt im Repo selbst:
 
-- [lib/systemlib/systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) — öffentliche `systemlib`-Schnittstelle
-- [lib/Move/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) — komplette Fahr-API der Bewegungs-Library
-- [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — Konventionen
+- `lib/systemlib/systemlib.h` — öffentliche `systemlib`-Schnittstelle
+- [lib/Move/Bewegungsfunktionen.md](libs/bewegungsfunktionen.md) — komplette Fahr-API der Bewegungs-Library
+- [lib/README](bibliotheken.md#konventionen) — Konventionen
 
 ### Grundgerüst im Sketch
 
@@ -145,7 +145,7 @@ if (p.Certainty > 0.5f) { /* Position ist belastbar */ }
 
 ### Bewegungsfunktionen — die Fahr-API
 
-Die Bewegungslogik liegt in der Library `lib/Move` (Klasse `Move`); `systemlib` besitzt die Instanz und stellt sie über Wrapper bereit. Beim Initialisieren verbindet `systemlib` die Hardwarezugriffe für Position, Heading, Reglerausgang und Radbefehle über `MoveHooks`. So kann `Move` Bewegungen, Punkt-Arrays und A*-Pfadplanung implementieren, ohne direkt auf Sensoren oder Motor-Treiber zuzugreifen. Details inkl. aller Parameter: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md).
+Die Bewegungslogik liegt in der Library `lib/Move` (Klasse `Move`); `systemlib` besitzt die Instanz und stellt sie über Wrapper bereit. Beim Initialisieren verbindet `systemlib` die Hardwarezugriffe für Position, Heading, Reglerausgang und Radbefehle über `MoveHooks`. So kann `Move` Bewegungen, Punkt-Arrays und A*-Pfadplanung implementieren, ohne direkt auf Sensoren oder Motor-Treiber zuzugreifen. Details inkl. aller Parameter: [Bewegungsfunktionen.md](libs/bewegungsfunktionen.md).
 
 ``` mermaid
 --8<-- "diagramme/bewegungsablauf.mmd"

@@ -3,7 +3,7 @@
 Der LineDetector wandelt die 48 Rohspannungen der Linien-Sensoren in ein robustes Signal um: **Winkel zur Linie, Eindringtiefe, ob eine Linie aktuell sichtbar ist**. Er ist die Grundlage der Linien-Guards in der Taktik („weg von der Linie fahren").
 
 - **Board:** Teensy 4.0 (aber **hardwareunabhängig** und auf dem PC testbar: `tools/line_test`)
-- **Treiber:** `lib/LineDetector/LineDetector.h` im [teensy_code-Repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/LineDetector/LineDetector.h), Doku im Repo als `LineDetector.md`
+- **Treiber:** `lib/LineDetector/LineDetector.h` im teensy_code-Repo, Doku im Repo als `LineDetector.md`
 - **Sensorik:** 6× ADC108S102 am 74HC138-Decoder (siehe [ADC108S102](adc.md)) → 48 Werte
 
 ## Verwendung im Hauptprogramm

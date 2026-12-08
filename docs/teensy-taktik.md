@@ -168,7 +168,7 @@ void leavePathMode() {  // MUSS VOR jedem Direktantrieb aufgerufen werden
 2. **„Passing“-Modus:** Liegt der Ball auf dem Weg (eintreten < `PATH_BALL_ENTER_CM` = 32 cm, verlassen > 40 cm), wird nicht umgeplant, sondern **um den Ball herum** gefahren: Ausweichwinkel `asin`-basiert mit Freiraum `ROBOT_R + 9` cm, +10° Sicherheitszuschlag.
 3. **Ziel-Hysterese:** Angekommen bei `PATH_TARGET_HYST_CM` = 6, gehalten 250 ms – verhindert Zittern am Zielpunkt.
 4. **3-stufiges Tempo:** > 60 cm (+6 Hysterese) → FAST 70; sonst MID 50; < 25 cm (−4) → SLOW 35. Die Hysteresen verhindern ständiges Umschalten.
-5. **Hindernisse:** `sys.setPathObstacles(...)` mit dem Ball (oder −1 = keine) – der Rest läuft über `movePath` mit SPattern_Constant (siehe [Bewegungsfunktionen](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md)).
+5. **Hindernisse:** `sys.setPathObstacles(...)` mit dem Ball (oder −1 = keine) – der Rest läuft über `movePath` mit SPattern_Constant (siehe [Bewegungsfunktionen](libs/bewegungsfunktionen.md)).
 
 ### 8.4 `aimHeading`-Ratenlimit
 
@@ -241,5 +241,5 @@ Mit `cfg.TACTIC_DEBUG = 1` gibt das Programm über den Debug-Serial (auch an PDS
 
 ## 14. Bezug zu den Systemlib-Dokumentseiten
 
-- Bewegungs-API und A*: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md)
-- Systemlib-Schnittstelle: [systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h)
+- Bewegungs-API und A*: [Bewegungsfunktionen.md](libs/bewegungsfunktionen.md)
+- Systemlib-Schnittstelle: systemlib.h

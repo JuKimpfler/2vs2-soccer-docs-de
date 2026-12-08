@@ -12,8 +12,8 @@ Wir spielen beim RoboCupJunior in der Liga **Soccer 2v2 Lightweight**. Diese Dok
 
 | Rechner | Repo | Aufgabe (laut Code) |
 |---|---|---|
-| **Teensy 4.0** | [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) | IR-Ring, Linien, Antriebe (ESCON), Kicker/Dribbler, A*-Taktik, PDS-Telemetrie |
-| **ESP32-S3** | [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) | Position aus Odometrie + 4x XM125-Radar (Fusion) + BNO055, SensorGuard, ESP-NOW-Verbindung zum Partnerroboter |
+| **Teensy 4.0** | teensy_code | IR-Ring, Linien, Antriebe (ESCON), Kicker/Dribbler, A*-Taktik, PDS-Telemetrie |
+| **ESP32-S3** | esp32_code | Position aus Odometrie + 4x XM125-Radar (Fusion) + BNO055, SensorGuard, ESP-NOW-Verbindung zum Partnerroboter |
 
 <div class="grid cards" markdown>
 
@@ -53,9 +53,9 @@ Wir spielen beim RoboCupJunior in der Liga **Soccer 2v2 Lightweight**. Diese Dok
 
 Beide Repos dokumentieren sich größtenteils selbst — die Doku verlinkt direkt hinein:
 
-- [`lib/systemlib/systemlib.h`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) — öffentliche Schnittstelle der Hauptbibliothek
-- [`lib/Move/Bewegungsfunktionen.md`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) — komplette Fahr-API der Bewegungs-Library
-- [`lib/README`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — Bibliotheks-Konventionen
+- `lib/systemlib/systemlib.h` — öffentliche Schnittstelle der Hauptbibliothek
+- [`lib/Move/Bewegungsfunktionen.md`](libs/bewegungsfunktionen.md) — komplette Fahr-API der Bewegungs-Library
+- [`lib/README`](bibliotheken.md#konventionen) — Bibliotheks-Konventionen
 
 !!! note "Doku in Arbeit"
     Diese Doku wird schrittweise ausgebaut. Alle Angaben stammen direkt aus dem Code der beiden Repos (Stand Branch `master`).

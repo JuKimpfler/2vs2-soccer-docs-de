@@ -1,6 +1,6 @@
 # Sensoren — Übersicht
 
-Jeder Sensor hat eine eigene Seite: Hardware, Bus/Pins, wie `systemlib` ihn initialisiert und zyklisch liest, seine API und die Stolperfallen. Grundlage ist ausschließlich der Code am `HEAD` von [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) und [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code).
+Jeder Sensor hat eine eigene Seite: Hardware, Bus/Pins, wie `systemlib` ihn initialisiert und zyklisch liest, seine API und die Stolperfallen. Grundlage ist ausschließlich der Code am `HEAD` von teensy_code und esp32_code.
 
 <div class="grid cards" markdown>
 

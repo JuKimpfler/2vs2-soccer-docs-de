@@ -3,7 +3,7 @@
 Der ADC108S102 ist ein **8-Kanal-SPI-ADC** (10 Bit, 0–3300 mV). Auf dem Teensy-Board gibt es **sieben Instanzen**: sechs Linien-ADCs am 74HC138-Decoder und einen Motor-ADC (IC10) direkt am CS-Pin.
 
 - **Board:** Teensy 4.0 · **Bus:** SPI (MOSI 11 / MISO 12 / SCK 13)
-- **Treiber:** `lib/ADC108S102/ADC108S102.h` im [teensy_code-Repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/ADC108S102/ADC108S102.h)
+- **Treiber:** `lib/ADC108S102/ADC108S102.h` im teensy_code-Repo
 
 ## Verwendung im Hauptprogramm
 

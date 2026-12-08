@@ -20,26 +20,26 @@ Beide Firmware-Repos sind PlatformIO-Projekte: Alles unter `lib/` wird automatis
 
 | Bibliothek | Zweck | Details |
 |---|---|---|
-| `Move` | OmniDrive-Bewegung: `setOmniWheelDir()`, `moveToPoint()` mit 19 Speed-Patterns, Punkt-Arrays | [Bewegungsfunktionen](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) |
+| `Move` | OmniDrive-Bewegung: `setOmniWheelDir()`, `moveToPoint()` mit 19 Speed-Patterns, Punkt-Arrays | [Bewegungsfunktionen](libs/bewegungsfunktionen.md) |
 | `pathfinding` | A*-Pfadplanung auf 90 × 120-Zellen-Raster, wird von `movePath()` benutzt | [Teensy-Code](teensy-code.md) |
-| `Regler` | Heading-Regler: PID und ADRC, Tuning-Anleitungen liegen bei | [Regler](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/tree/master/lib/Regler) |
+| `Regler` | Heading-Regler: PID und ADRC, Tuning-Anleitungen liegen bei | `lib/Regler/` |
 
 ### Kommunikation und Infrastruktur
 
 | Bibliothek | Zweck | Details |
 |---|---|---|
 | `comProtokoll` | `DataSync`-Schnittstelle zum ESP32 | [Architektur](architektur.md) |
-| `PDS` | Telemetrie/Fernsteuerung (Kopie aus `Robotic_PDS`, Sync mit `tools/sync_pds.py`) | [PDS](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/PDS/PDS.md) |
+| `PDS` | Telemetrie/Fernsteuerung (Kopie aus `Robotic_PDS`, Sync mit `tools/sync_pds.py`) | [PDS](libs/pds.md) |
 | `SensorGuard` | Zeitbudgets je Sensor; `endCycle()` schaltet den Verursacher bei Zyklusüberschreitung ab | [SensorGuard](sensoren/sensorguard.md) |
-| `Utils` | Hilfsfunktionen | [Utils](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Utils/Utils.md) |
+| `Utils` | Hilfsfunktionen | [Utils](libs/utils.md) |
 
 ### Bedienung
 
 | Bibliothek | Zweck | Details |
 |---|---|---|
-| `ConfigMenu` | Einstellungen/Config-Menü auf dem OLED | [ConfigMenu](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/ConfigMenu/ConfigMenu.md) |
+| `ConfigMenu` | Einstellungen/Config-Menü auf dem OLED | [ConfigMenu](libs/configmenu.md) |
 | `fancyBTN` | Taster `BTN1…BTN5`: Doppelklick (100 ms), Long-Press (3 s), 8 ms Entprellung | [Schalter & Taster](sensoren/buttons.md) |
-| `include` | Zentrale Parameter (`params.h`, `enum.h`) | [Parameter](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/include/params.h) |
+| `include` | Zentrale Parameter (`params.h`, `enum.h`) | [Parameter](libs/parameter.md) |
 
 ### Externe Abhängigkeiten (`platformio.ini` → `lib_deps`)
 
@@ -57,8 +57,8 @@ Beide Firmware-Repos sind PlatformIO-Projekte: Alles unter `lib/` wird automatis
 | `comProtokoll` | `DataSync`-Schnittstelle zum Teensy | [Architektur](architektur.md) |
 | `SensorGuard` | Zeitbudgets je Sensor; schaltet Übergreifer (z. B. ESP-NOW) ab | [SensorGuard](sensoren/sensorguard.md) |
 | `AmazingMusic` | Sound-Ausgabe (Buzzer) | — |
-| `Utils` | Hilfsfunktionen | [Utils](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/Utils/Utils.md) |
-| `include` | Zentrale Parameter (`params.h`, `enum.h`) | [include](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/include/include.md) |
+| `Utils` | Hilfsfunktionen | [Utils](libs/utils.md) |
+| `include` | Zentrale Parameter (`params.h`, `enum.h`) | [include](libs/parameter.md) |
 
 ### Externe Abhängigkeiten (`platformio.ini` → `lib_deps`)
 
@@ -67,3 +67,10 @@ Beide Firmware-Repos sind PlatformIO-Projekte: Alles unter `lib/` wird automatis
 ## In beiden Repos vorhanden
 
 `comProtokoll`, `SensorGuard` und `Utils` liegen in identischer Aufgabe in beiden Firmware-Repos: `comProtokoll` trägt die `DataSync`-Struktur zwischen Teensy und ESP32, `SensorGuard` überwacht auf beiden Boards die Zykluszeiten, `Utils` bündelt Hilfsfunktionen. Bei Änderungen immer beide Kopien pflegen.
+
+## Konventionen
+
+Aus `lib/README` im teensy_code-Repo:
+
+- **Hauptlib:** `systemlib` — Zugriff auf alle Sensorwerte und auf alle Aktuatoren; Parameter in `include`
+- **Sublibs:** exakt 2 Dateien (`.h` und `.cpp`), eindeutige Funktionsnamen, give- und set-Funktionen
