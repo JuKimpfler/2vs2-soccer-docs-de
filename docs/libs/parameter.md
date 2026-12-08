@@ -35,9 +35,9 @@ Referenz dafür ist die Hardware-Karte in
 
 | Define | Wert | Motor |
 |---|---|---|
-| `MotorVR_ID` | 0 | vorne rechts |
-| `MotorVL_ID` | 1 | vorne links |
-| `MotorHL_ID` | 2 | hinten links |
+| `MotorVL_ID` | 0 | vorne links |
+| `MotorHL_ID` | 1 | hinten links |
+| `MotorVR_ID` | 2 | vorne rechts |
 | `MotorHR_ID` | 3 | hinten rechts |
 | `MotorDR_ID` | 4 | Dribbler |
 
@@ -45,14 +45,14 @@ Referenz dafür ist die Hardware-Karte in
 
 Die Main-Platine hat vier ESCON-Module MO1…MO4 (Blatt 6/7) und ein fünftes für
 den Dribbler (Blatt 13). Welches Rad an welchem Modul hängt, steht in keinem
-Plan, sondern ergibt sich aus der Verkabelung (bestätigt am 30.10.26):
+Plan, sondern ergibt sich aus der Verkabelung (bestätigt am 04.12.26):
 
 | Rad | Modul | PWM (AI1+) | Freigabe / Richtung / Stopp | ADC Drehzahl / Strom |
 |---|---|---|---|---|
-| VR | MO1 | 3 | Bit 0 / 1 / 2 | IN1 / IN0 |
-| HR | MO2 | 4 | Bit 3 / 4 / 5 | IN3 / IN2 |
-| HL | MO3 | 5 | Bit 8 / 9 / 10 | IN5 / IN4 |
-| VL | MO4 | 6 | Bit 11 / 12 / 13 | IN7 / IN6 |
+| VL | MO1 | 3 | Bit 0 / 1 / 2 | IN1 / IN0 |
+| HL | MO2 | 4 | Bit 3 / 4 / 5 | IN3 / IN2 |
+| VR | MO3 | 5 | Bit 8 / 9 / 10 | IN5 / IN4 |
+| HR | MO4 | 6 | Bit 11 / 12 / 13 | IN7 / IN6 |
 | DR | Dribbler | 2 | Bit 6 / 7 / – | Teensy 27 / 26 (`MotorDR_AO1/AO2`) |
 
 Stimmt die Zuordnung nicht, werden in `enum.h` alle Zeilen eines Rads
@@ -162,7 +162,7 @@ Intercon des TNS-Busses steckt).
 | Konstante | Wert | Bedeutung |
 |---|---|---|
 | `RADAR_NUM_SENSORS` | `4` | Anzahl [XM125](../sensoren/radar.md)-Module |
-| `RADAR_SENSOR_ADDRS` | `0x51`…`0x54` | I²C-Adressen, hardwareseitig eingestellt |
+| `RADAR_SENSOR_ADDRS` | `0x55`, `0x57`, `0x52`, `0x54` | I²C-Adressen in der Reihenfolge vorne, rechts, hinten, links |
 | `RADAR_WAKE_PIN` / `RADAR_INT_PIN` | `-1` | `WAKE_UP`/`MCU_INT` bewusst unverkabelt |
 
 **Abstimmung auf eine gerade Holzwand bis 2,5 m** – diese vier Werte sind das
