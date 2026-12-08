@@ -65,7 +65,7 @@ Der Teensy blendet damit z. B. eine verlorene Radar-Achse in der [Positionsfusio
 
 - **Budgets sind kein Timeout-Mechanismus** — ein blockierender I2C-Call wird nicht unterbrochen, sondern *danach* bewertet. Die Busse sind deshalb zusätzlich über Lib-Timeouts geschützt.
 - **Cache-Verhalten:** Nach der Abschaltung liefert der Treiber die **letzten gültigen** Werte weiter — die Taktik sieht keinen Sprung auf 0. Deshalb zusätzlich die Masken beachten.
-- Der 74HC138-Decoder-Port 7 schaltet **keinen** Baustein an — er wird benutzt, um die Maus NICHT anzusprechen (siehe [PMW3389](pmw3389.md)).
+- Der 74HC138-Decoder-Port 7 schaltet **keinen** Baustein an.
 
 ## Weiterlesen
 

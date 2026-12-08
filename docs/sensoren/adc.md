@@ -18,7 +18,7 @@ Der ADC108S102 ist ein **8-Kanal-SPI-ADC** (10 Bit, 0–3300 mV). Auf dem Teensy
 | **einfach** | nur ein CS-Pin | Motor-ADC IC10 an Pin 30 (`ADC108S102_Motor_CS`) |
 | **mit Decoder** | 3 Decoder-Pins + Port | 6 Linien-ADCs am **74HC138** (Decoder-Pins 31/32/33) |
 
-Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow-Maus (PMW3389, siehe [PMW3389](pmw3389.md)), Adresse 7 keinen Baustein.
+Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 und 7 sind im aktuellen Betrieb unbelegt.
 
 ## Pipelining — der wichtigste Stolperstein
 
