@@ -31,7 +31,7 @@ Beide Firmware-Repos sind PlatformIO-Projekte: Alles unter `lib/` wird automatis
 | `comProtokoll` | `DataSync`-Schnittstelle zum ESP32 | [Architektur](architektur.md) |
 | `PDS` | Telemetrie/Fernsteuerung (Kopie aus `Robotic_PDS`, Sync mit `tools/sync_pds.py`) | [PDS](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/PDS/PDS.md) |
 | `SensorGuard` | Zeitbudgets je Sensor; `endCycle()` schaltet den Verursacher bei Zyklusüberschreitung ab | [SensorGuard](sensoren/sensorguard.md) |
-| `Utils` | Hilfsfunktionen | — |
+| `Utils` | Hilfsfunktionen | [Utils](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Utils/Utils.md) |
 
 ### Bedienung
 
@@ -39,6 +39,7 @@ Beide Firmware-Repos sind PlatformIO-Projekte: Alles unter `lib/` wird automatis
 |---|---|---|
 | `ConfigMenu` | Einstellungen/Config-Menü auf dem OLED | [ConfigMenu](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/ConfigMenu/ConfigMenu.md) |
 | `fancyBTN` | Taster `BTN1…BTN5`: Doppelklick (100 ms), Long-Press (3 s), 8 ms Entprellung | [Schalter & Taster](sensoren/buttons.md) |
+| `include` | Zentrale Parameter (`params.h`, `enum.h`) | [Parameter](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/include/params.h) |
 
 ### Externe Abhängigkeiten (`platformio.ini` → `lib_deps`)
 
@@ -56,8 +57,8 @@ Beide Firmware-Repos sind PlatformIO-Projekte: Alles unter `lib/` wird automatis
 | `comProtokoll` | `DataSync`-Schnittstelle zum Teensy | [Architektur](architektur.md) |
 | `SensorGuard` | Zeitbudgets je Sensor; schaltet Übergreifer (z. B. ESP-NOW) ab | [SensorGuard](sensoren/sensorguard.md) |
 | `AmazingMusic` | Sound-Ausgabe (Buzzer) | — |
-| `Utils` | Hilfsfunktionen | — |
-| `include` | Zentrale Parameter (`params.h`, `enum.h`) | — |
+| `Utils` | Hilfsfunktionen | [Utils](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/Utils/Utils.md) |
+| `include` | Zentrale Parameter (`params.h`, `enum.h`) | [include](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/include/include.md) |
 
 ### Externe Abhängigkeiten (`platformio.ini` → `lib_deps`)
 
