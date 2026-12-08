@@ -2,7 +2,7 @@
 
 Der TCA9534DW ist ein 8-Bit-I/O-Expander über I2C. Auf dem Teensy-Board hängen **fünf Stück** am TNS-Bus (`Wire1`): zwei für die Motor-ESCON-Leitungen, einer für Versorgungs-Freigaben und zwei auf dem SwitchBoard für Schalter/Taster.
 
-- **Board:** Teensy 4.0 · **Bus:** `Wire1` · **Treiber:** `lib/TCA9534DW/TCA9534DW.h` im [teensy_code-Repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/TCA9534DW/TCA9534DW.h)
+- **Board:** Teensy 4.0 · **Bus:** `Wire1` · **Treiber:** `lib/TCA9534DW/TCA9534DW.h` im teensy_code-Repo
 
 ## Verwendung im Hauptprogramm
 

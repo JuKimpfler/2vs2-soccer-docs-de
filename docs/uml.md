@@ -2,7 +2,7 @@
 
 Alle Diagramme sind **Mermaid-Quelltext** in eigenen Dateien unter `docs/diagramme/` — versioniert in Git und jederzeit manuell bearbeitbar. Die Seiten binden sie per Snippet-Include ein; unter jedem Diagramm gibt es den Download der Quelldatei, der Button darunter exportiert das gerenderte SVG.
 
-Die Klassendiagramme wurden direkt aus dem Code von [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) und [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) modelliert (Sichtbarkeiten: `+` public, `-` private).
+Die Klassendiagramme wurden direkt aus dem Code von teensy_code und esp32_code modelliert (Sichtbarkeiten: `+` public, `-` private).
 
 ## Übersicht: Systemarchitektur
 

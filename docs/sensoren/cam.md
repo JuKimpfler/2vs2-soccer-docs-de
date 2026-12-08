@@ -2,7 +2,7 @@
 
 Zwei OpenMV-Kameras liefern das **Tor-Bearing** (Winkel zum Tor im Feld-Koordinatensystem). Damit kann die Taktik Richtung Tor ausrichten, auch wenn die Position (Radar/Fusion) gerade nicht belastbar ist.
 
-- **Board:** Teensy 4.0 · **Bus:** 2× UART · **Treiber:** `lib/Cam/Cam.h` im [teensy_code-Repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Cam/Cam.h)
+- **Board:** Teensy 4.0 · **Bus:** 2× UART · **Treiber:** `lib/Cam/Cam.h` im teensy_code-Repo
 
 ## Verwendung im Hauptprogramm
 
