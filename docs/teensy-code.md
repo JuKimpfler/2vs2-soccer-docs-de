@@ -174,18 +174,18 @@ setOmniWheelDir()       Richtung + Speed + Drehung → 4 Motoren
 
 ## Bibliotheken in `lib/`
 
+Ein Überblick über alle genutzten Bibliotheken (Teensy **und** ESP32) steht unter [Bibliotheken](bibliotheken.md). Die in `lib/` liegenden Bibliotheken:
+
 | Bibliothek | Zweck |
 |---|---|
 | `systemlib` | Hauptbibliothek (s. o.) |
 | `IR` | IR-Ballsensorik (IR-Ring, 16 Sensoren, Kalibrierung mit Offset/Gain) |
 | `ADC108S102` | 8-Kanal-ADC: `ADC_Motor` (CS 30) + `ADC_Line1…6` (CS über 74HC138 an 31/32/33) |
 | `LineDetector` | Linien-/Feldrand-Erkennung |
-| `SRF08` | 4x Ultraschall (EMA 0,25, Sprungschwelle 50 cm; `readUS()` derzeit auskommentiert) |
 | `INA219` | Haupt- (0x40) und Motorstromkreis (0x41) an `Wire1`, 15 A Shunt |
 | `TCA9534DW` | GPIO-Expander: `SW_EXP`/`Button_EXP` (SwitchBoard IC1/IC2, 0x26/0x27), `Motor12_EXP`/`Motor34_EXP`/`Power_EXP` (Main IC9/IC7/IC8) |
 | `Regler` | PID-/ADRC-Heading-Regler (Tuning-Anleitungen im Repo) |
 | `Cam` | Kamera-Anbindung |
-| `PMW3389` | Optische Flow-Maus |
 | `PDS` | Telemetrie/Fernsteuerung (Kopie aus `Robotic_PDS`, Sync mit `tools/sync_pds.py`) |
 | `ConfigMenu` | Einstellungen/Config-Menü |
 | `fancyBTN` | `BTN1…BTN5`, Parameter (50, 6, 8, true) → 100 ms Doppelklick, 3 s Long-Press, 8 ms Entprellung |
@@ -213,7 +213,6 @@ Im PlatformIO-Sidebar erscheinen zusätzlich Custom Targets für Build + BT-Uplo
 ## Bekannte Baustellen (aus `systemlib.md`)
 
 - `delay(debugTimeout)` ist im Init auf 0 gesetzt (`setDebugTimeout(0)`) — im Spielbetrieb blockiert nichts; für Tests per `setDebugTimeout()` einstellbar.
-- `readUS()` auskommentiert → alle `giveUS_*()` liefern 0.
 - IR-Rohdaten-Ausgabe per `#if false` deaktiviert; die Distanz-Umrechnung existiert (`xAusY`/LUT), siehe [Sensor-Libraries](sensoren/ir-ring.md).
 - Regler werden mit `new` angelegt und nie freigegeben.
 - `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` werden nirgends ausgewertet; der Dribbler wird in `updateMotors()` nicht angesteuert.

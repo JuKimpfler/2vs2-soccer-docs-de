@@ -40,23 +40,11 @@ Jeder Sensor hat eine eigene Seite: Hardware, Bus/Pins, wie `systemlib` ihn init
 
     Strom/Spannung Akku, Motor, Dribbler; Energy in Wh
 
--   :material-sonar:{ .lg .middle } **[SRF08](srf08.md)**
-
-    ---
-
-    Ultraschall, non-blocking + Median/EMA-Filter (aktuell deaktiviert)
-
 -   :material-camera:{ .lg .middle } **[Kameras (OpenMV)](cam.md)**
 
     ---
 
     Cam1/Cam2 über UART: Tor-Bearing in Feldkoordinaten
-
--   :material-mouse:{ .lg .middle } **[PMW3389 Flow-Maus](pmw3389.md)**
-
-    ---
-
-    SPI-Maus über 74HC138-Decoder-Port 6 (nicht in systemlib eingebunden)
 
 -   :material-compass:{ .lg .middle } **[BNO055](bno055.md)**
 
@@ -104,7 +92,7 @@ Pins und Buszuordnung stammen aus `lib/include/enum.h` bzw. `lib/include/params.
 | `ADC108S102_Motor_CS` (Motor-ADC IC10) | 30 |
 | 74HC138-Decoder `SPI2_DEC_A/B/C` | 31 / 32 / 33 |
 
-Die Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 die Flow-Maus, Adresse 7 keinen Baustein.
+Die Decoder-Adressen 0–5 schalten die Linien-ADCs 1–6 an, Adresse 6 und 7 sind im aktuellen Betrieb unbelegt.
 
 ### PWM und Spezialpins
 
