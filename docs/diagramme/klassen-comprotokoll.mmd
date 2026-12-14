@@ -47,6 +47,10 @@ classDiagram
         +int32_t Strategie2
         +float BatteryVoltage2
         +float BallPath2
+        +int32_t Radar_Dist[4]
+        +int32_t Radar_Strenght[4]
+        +int32_t Radar_Peaks[4]
+        +bool Radar_Con[4]
         -clearUartErrors() void
     }
 
@@ -60,6 +64,8 @@ classDiagram
 
     note for DataSync "Eine Klasse, je Geraet eine eigene .cpp (Teensy/ESP32).
     Felder mit Suffix 2 = Daten des Partnerroboters.
+    Radar-Messwerte vom ESP32: IDs 34-49, je vier Sensoren vorne, rechts,
+    hinten, links.
     Prioritaetsklassen: CRITICAL (Position, Heading, Raddrehzahlen),
     HIGH (Zustaende, Ballposition), NORMAL (Partnerdaten), LOW (Diagnose)."
 

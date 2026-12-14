@@ -50,15 +50,31 @@ ihn per `srcFilter` aus dem Build heraus – er hat ein eigenes
 ## Was der Roboter davon schon benutzt
 
 * `systemlib::initialize()` ruft `PDS.init()` **und** `setupPDS()` auf.
-  `setupPDS()` bindet die Systemwerte auf die festen Kanäle 0–25
-  (Akku, Radar, Feldposition, Motoren, Zykluszeit) – siehe
+  `setupPDS()` bindet die Systemwerte auf feste Kanäle in den Bereichen 0–138
+  und die Radarwerte auf 140–155 – siehe
   `docs/PDS_Belegung.md` im teensy_code-Repo.
 * `systemlib::readSensors()` ruft `PDS.update()` – **bedingungslos**, in
   jedem Zyklus. Das muss so sein: erst `update()` liest die RX-Leitung aus.
   Hinge der Aufruf an `PDS.linkOk()`, käme die Verbindung nach dem ersten
   Aussetzer nie wieder zustande.
-* Im Sketch ist damit nichts mehr zu tun; eigene Werte kommen mit
-  `PDS.plot()` / `PDS.track()` dazu (Kanäle ab 140, siehe `pds_channels.h`).
+* Eigene Sketch-Werte kommen mit `PDS.plot()` / `PDS.track()` hinzu. Der erste
+  freie Sketch-Kanal ist 156 (`PDS_CH_SKETCH_ERSTER`); der Build-Flag
+  `PDS_AUTO_CHANNEL_BASE=156` muss dazu passen.
+
+### Radar-Kanäle
+
+Die vier XM125-Sensoren liefern ihre Werte vom ESP32 per SerialSync an den
+Teensy (IDs 34–49). Je Messwert gibt es einen Viererblock in der Reihenfolge
+Vo (vorne), Re (rechts), Hi (hinten), Li (links):
+
+| Kanäle | Messwert | Einheit / Bedeutung |
+|---|---|---|
+| 140–143 | `Radar_Dist` | alpha-beta-gefilterte Counts von Peak 0, kein mm |
+| 144–147 | `Radar_Staerke` | Signalstärke von Peak 0 [mdB] |
+| 148–151 | `Radar_Peaks` | erkannte Peaks, 0 = nichts gesehen |
+| 152–155 | `Radar_OK` | Sensor antwortet und ist konfiguriert |
+
+Die Radar-Tabelle erscheint in der Main-Ansicht der PDS-GUI.
 
 ---
 

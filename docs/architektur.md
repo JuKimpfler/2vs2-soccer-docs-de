@@ -59,6 +59,10 @@ Die Standardwerte für Mindestabstand und Deadline sind:
 | `SW_Bits` | SwitchBoard-Zustand (ESP liest IC1/IC2, Teensy wertet aus) |
 | `Sensor_Mask` | welche Sensoren der SensorGuard auf dem ESP abgeschaltet hat |
 | `Cycle_min/avg/max`, `Cycle_time` | Loop-Zeiten des ESP32 in µs (Fenster 1 s) — der Teensy gibt sie aus |
+| `Radar_Dist[4]`, `Radar_Strenght[4]`, `Radar_Peaks[4]`, `Radar_Con[4]` | XM125-Messwerte der Positionen vorne, rechts, hinten, links (SerialSync-IDs 34–49) |
+
+Die Teensy-PDS-Kanäle 140–155 spiegeln diese Radarwerte wider; der Sketch
+beginnt mit eigenen PDS-Kanälen ab 156.
 
 ### Teensy → ESP32
 
@@ -106,7 +110,7 @@ Der Weg der Zykluszeit im Code:
 1. ESP32 stoppt in `loop()` die Zykluszeit (`elapsedMicros cycle_tim`).
 2. `sys.guards.endCycle(...)` führt Min/Mittel/Max über ein 1-s-Fenster.
 3. Die Werte landen als `Cycle_min/avg/max/Cycle_time` in der `DataSync`.
-4. Der Teensy gibt sie über PDS aus (Kanäle der Systemlib, 0–139) — so sieht man auf dem Debug/GUI-Klienten sofort, wenn der ESP ins Stocken kommt.
+4. Der Teensy gibt sie über PDS aus (Systemkanäle 0–138, Radar 140–155, Sketch ab 156) — so sieht man auf dem Debug/GUI-Klienten sofort, wenn der ESP ins Stocken kommt.
 
 ## Taktik-Zustandsmaschine (Teensy)
 
