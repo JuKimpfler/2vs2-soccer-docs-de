@@ -78,6 +78,12 @@ Diese Funktionen gab es schon, die neuen bauen darauf auf.
 | `moveToPoint(X, Y, Speed, Andrehwinkel)` | Alte 4-Argument-Variante: Speed nimmt linear mit dem Abstand ab (voller Speed ab 40 cm), unter 5 cm Stopp |
 | `setHeading(rad)`, `giveHeadingController()` | Soll-Winkel setzen, Reglerausgang lesen |
 
+Die Vorzeichen der Radmischung lassen sich in `lib/include/params.h` über
+`MOVE_VY_SIGN` und `MOVE_OMEGA_SIGN` an die Verdrahtung anpassen. Beide stehen
+standardmäßig auf `1`; `MOVE_VY_SIGN` korrigiert die Vorwärtskomponente von
+`setOmniWheelDir()`, `MOVE_OMEGA_SIGN` das Drehsignal in beiden
+Omni-Radmischungen. Die Werte können per Build-Flag überschrieben werden.
+
 ---
 
 ## 4. `moveToPoint` mit Speed-Pattern
@@ -344,6 +350,8 @@ Alle Werte sind optional, die Defaults stehen in `Move.cpp` (außer den `SPatter
 | `MOVE_MAX_ACCEL_PCT_S` | 600 | Max. Speed-Zunahme in %/s, 0 = aus |
 | `MOVE_RESTART_GAP_MS` | 300 | Aufrufpause, ab der das Pattern neu startet |
 | `MOVE_TARGET_TOL_CM` | 0.0 | Zieländerung bis zu diesem Wert startet das Pattern nicht neu |
+| `MOVE_VY_SIGN` | 1 | Vorzeichen der Vorwärtskomponente in `setOmniWheelDir()` |
+| `MOVE_OMEGA_SIGN` | 1 | Vorzeichen des Drehanteils in beiden Omni-Radmischungen |
 | `ARRAY_MAX_POINTS` | 16 | Max. Punkte in der Liste (ca. 14 Byte je Punkt) |
 | `ARRAY_HEADING_TOL_DEG` | 5.0 | Winkeltoleranz zum Weiterschalten, 0 = nicht prüfen |
 | `PF_REPLAN_MS` | 300 | Neuplanung solange unterwegs |
