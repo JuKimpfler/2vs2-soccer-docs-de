@@ -32,6 +32,8 @@ Die Aufteilung folgt dem Code: alles, was Zeitbudgets auf dem Teensy braucht (Ta
 
 Das serielle Paketformat bleibt 8 Byte. Geänderte Werte werden nach ihrer `SyncPrio` eingereiht und vom Scheduler nach frühester Deadline gesendet; Mindestabstände pro Wert begrenzen häufige Änderungen. Ein Token-Bucket begrenzt die Senderate standardmäßig auf **40.000 Byte/s** mit **80 Byte Burst**. Vor dem Schreiben prüft der Sender `availableForWrite()`, damit ein voller TX-Puffer den Loop nicht blockiert. Die Prioritätsklassen reichen von CRITICAL (z. B. Position, Heading, Raddrehzahlen) über HIGH (Zustände und Ballposition) und NORMAL (Partnerdaten) bis LOW (Diagnosewerte wie Zykluszeiten und Akkuspannung).
 
+`SerialSync` kann bis zu 64 Variablen registrieren; aktuell werden 49 Werte (IDs 1–49) angemeldet. Abgelehnte Anmeldungen werden gezählt (`regFailed()`) und vom Teensy einmalig als PDS-Fehler gemeldet, damit fehlende Übertragungswerte sichtbar sind.
+
 Die Standardwerte für Mindestabstand und Deadline sind:
 
 | Priorität | Mindestabstand pro Wert | Deadline |
@@ -61,8 +63,7 @@ Die Standardwerte für Mindestabstand und Deadline sind:
 | `Cycle_min/avg/max`, `Cycle_time` | Loop-Zeiten des ESP32 in µs (Fenster 1 s) — der Teensy gibt sie aus |
 | `Radar_Dist[4]`, `Radar_Strenght[4]`, `Radar_Peaks[4]`, `Radar_Con[4]` | XM125-Messwerte der Positionen vorne, rechts, hinten, links (SerialSync-IDs 34–49) |
 
-Die Teensy-PDS-Kanäle 140–155 spiegeln diese Radarwerte wider; der Sketch
-beginnt mit eigenen PDS-Kanälen ab 156.
+Die Teensy-PDS-Kanäle 140–155 spiegeln diese Radarwerte wider. Die Motor-Diagnose belegt 156–167; eigene Sketch-Kanäle beginnen ab 168.
 
 ### Teensy → ESP32
 

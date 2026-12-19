@@ -5,6 +5,12 @@ sequenceDiagram
     participant SER as Serialsync (serieller Transport)
     participant DSR as DataSync (Empfänger)
     participant TSY as Teensy (Empfänger)
+    participant RAR as RadarArray
+
+    loop während Radar-Setup
+        RAR->>DSP: Idle-Hook bedient datasync.poll()
+        DSP->>SER: Link-Pakete senden und empfangen
+    end
 
     ESP->>DSP: Wert ändern (z. B. PositionX oder Radarwert)
     DSP->>DSP: Einreihen — SyncPrio setzt Deadline und Mindestabstand

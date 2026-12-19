@@ -62,3 +62,51 @@ classDiagram
 
     ADRC *-- ADRCConfig
     ADRCConfig --> ADRCOrder
+
+    class PID {
+        +PID(cfg)
+        +reset(y0) void
+        +update(setpoint, measurement, dt) float
+        +update(setpoint, measurement) float
+        +setGains(Kp, Ki, Kd) void
+        +setOutputLimits(uMin, uMax) void
+        +setConfig(cfg) void
+        +getConfig() PIDConfig
+        +getPTerm() float
+        +getITerm() float
+        +getDTerm() float
+        +getLastOutput() float
+        +wrapPi(angle) float
+        -cfg_ : PIDConfig
+        -integrator_ : float
+        -lastMeasurement_ : float
+        -lastError_ : float
+        -filteredDeriv_ : float
+        -sampleAge_ : float
+        -heldDeriv_ : float
+        -pTerm_ : float
+        -dTerm_ : float
+        -lastU_ : float
+        -clampDt(dt) float
+        -applyOutputStage(uRaw, dt) float
+    }
+
+    class PIDConfig {
+        +float Ts
+        +float dtMin
+        +float dtMax
+        +float Kp
+        +float Ki
+        +float Kd
+        +float uMin
+        +float uMax
+        +bool angleMode
+        +bool derivativeOnMeasurement
+        +float Tf
+        +float outputRateLimit
+        +bool sampleHoldDerivative
+        +float derivHoldMax
+        +float dSign
+    }
+
+    PID *-- PIDConfig

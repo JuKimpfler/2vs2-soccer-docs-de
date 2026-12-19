@@ -150,6 +150,7 @@ Intercon des TNS-Busses steckt).
 | Define | Wert | Bedeutung |
 |---|---|---|
 | `BNO_ADDRESS` | `0x28` | [BNO055](../sensoren/bno055.md) |
+| `I2C_BUS_HZ` | `400000` | I²C-Takt des gemeinsamen ESP-Busses (BNO055, XM125, SwitchBoard) |
 | `IR_ADDRESS` | `0x0A` | [IR-Ring](../sensoren/ir-ring.md) |
 | `INA_MAIN_ADDRESS` / `INA_MOTOR_ADDRESS` / `INA_DRIB_ADDRESS` | `0x40` / `0x41` / `0x45` | [INA219](../sensoren/ina219.md) Akku / VMOT / VDrib |
 | `EXP_MO34_ADDRESS` | `0x20` | IC7: MO3, MO4, SWITCH1/BUTTON1 |
@@ -176,7 +177,7 @@ Ergebnis der Kalibrierung und die einzige Stelle, an der nachjustiert wird:
 | `RADAR_THRESHOLD_SENSITIVITY` | `750` | 0.75 statt Default 0.50 – CFAR lässt schwache Wand-Peaks durch |
 | `RADAR_MEASURE_TIMEOUT_MS` | `3000` | PROFILE5 + hohe Signalqualität braucht länger als der 1000-ms-Default; geht per `setMeasureTimeout()` in die Library |
 | `RADAR_PEAKS_TO_FETCH` | `1` | Wie viele Peaks je Messung wirklich aus dem Sensor geholt werden. Jeder Peak kostet zwei Registerlesezugriffe, ausgewertet wird nur Peak 0 |
-| `RADAR_REINIT_INTERVAL_MS` | `2000` | Mindestabstand zwischen zwei Wiederanlaufversuchen für einen toten Sensor — die Neuinitialisierung blockiert bis ~2 s |
+| `RADAR_REINIT_INTERVAL_MS` | `500` | Mindestabstand zwischen zwei Wiederanlaufversuchen für einen toten Sensor |
 
 Alle Sensoren messen **gleichzeitig**; eine Gruppengröße gibt es nicht mehr.
 `systemlib::readRadar()` stößt eine Runde bei allen Sensoren an und wartet nie

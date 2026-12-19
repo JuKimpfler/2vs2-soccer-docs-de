@@ -12,6 +12,7 @@ classDiagram
         +txStalled() uint32_t
         +txNoBudget() uint32_t
         +txQueued() uint8_t
+        +regFailed() uint8_t
         +uartErrors() uint32_t
         +uartOverruns() uint32_t
         +bool Position_AtGoal
@@ -56,16 +57,19 @@ classDiagram
 
     class Serialsync {
         <<serieller Transport>>
+        +MAX_VARS : uint8_t = 64
+        +regFailed() uint8_t
         -Paketformat 8 Byte
         -SyncPrio-Warteschlange
         -Token-Bucket 40.000 B/s, 80 B Burst
         -Mindestabstand je Wert
+        -_regFailed : uint8_t
     }
 
     note for DataSync "Eine Klasse, je Geraet eine eigene .cpp (Teensy/ESP32).
     Felder mit Suffix 2 = Daten des Partnerroboters.
     Radar-Messwerte vom ESP32: IDs 34-49, je vier Sensoren vorne, rechts,
-    hinten, links.
+    hinten, links. Aktuell 49 Anmeldungen, MAX_VARS = 64.
     Prioritaetsklassen: CRITICAL (Position, Heading, Raddrehzahlen),
     HIGH (Zustaende, Ballposition), NORMAL (Partnerdaten), LOW (Diagnose)."
 
