@@ -49,7 +49,10 @@ Die Entkopplung läuft über den XM125-Treiber unten: Jede I2C-Transaktion ist n
 
 - Pro Sensor ein **eigener Guard** (`SB_ESP_RADAR0`…`SB_ESP_RADAR3`, Budget je 3000 µs) — ein hängender Sensor legt die anderen drei nicht lahm.
 - `RADAR_MAX_CONSEC_FAILURES` = **5** Fehlversuche in Folge → der Sensor wird als tot markiert (`markDead`).
-- Nach `RADAR_REINIT_INTERVAL_MS` = **500 ms** wird ein toter Sensor erneut angefragt — der SensorGuard (siehe [SensorGuard](sensorguard.md)) verdoppelt das Intervall bis 30 s.
+- Bei einem Messfehler oder beim Markieren als tot werden `Dist`, `DistRaw`, `Peaks` und `Strenght` auf 0 gesetzt; so erscheinen keine eingefrorenen Messwerte mehr als aktuelle Daten.
+- Nach `RADAR_REINIT_INTERVAL_MS` = **500 ms** wird ein toter Sensor erneut angefragt. Vor dem blockierenden Setup prüft ein kurzer I²C-Adress-Ping, ob der Sensor antwortet; ein fehlender Sensor wird damit nicht für die komplette Wake-up-Wartezeit versucht. Der SensorGuard (siehe [SensorGuard](sensorguard.md)) verdoppelt sein Retry-Intervall bis 30 s.
+
+Beim Start wartet `RadarArray::begin()` einmalig bis zu **1,5 s gemeinsam** auf die vier Sensoradressen, statt für jeden fehlenden Sensor einzeln zu warten. Das eigentliche Setup antwortender Sensoren kann weiterhin blockieren; während der XM125-Wartephasen bedient ein Idle-Hook den SerialSync-Link zum Teensy. Status und Messwerte werden dem Teensy über die DataSync gemeldet und dort in der PDS-Diagnosebox dargestellt.
 
 ## API-Überblick (`RadarArray`)
 

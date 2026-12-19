@@ -19,6 +19,7 @@ platformio.ini           PlatformIO-Konfiguration
 - Environments: `seeed_xiao_esp32s3` (Default) und `seeed_xiao_esp32c3`, Framework Arduino
 - Einzige externe Abhängigkeit: `pfeerick/elapsedMillis@^1.0.6` — alles andere (Radar, IMU, Busse) liegt als Bibliothek im Repo
 - `monitor_dtr = 0`, `monitor_rts = 0` (XIAO-Serial)
+- Der gemeinsame I²C-Bus für BNO055, Radar und SwitchBoard läuft mit 400 kHz (`I2C_BUS_HZ`).
 
 ## Hauptprogramm: `src/Main.cpp` (87 Zeilen)
 
@@ -94,6 +95,8 @@ Interessant an dieser Struktur:
 `lib/RadarArray/RadarArray.md` im Repo beschreibt die 4 XM125-Sensoren; die Bibliothek löst das zentrale Problem: ein XM125 braucht mehrere ms pro Messung — seriell abgefragt würde das den Zyklus sprengen.
 
 - **Nicht-blockierend:** Jede Radar-Messung läuft über mehrere zyklische Schritte (Anstoßen → auf Ergebnis prüfen → auslesen), verteilt über viele Loop-Zyklen. Pro Zyklus fällt nur ~1 ms Arbeit an, keine Wartepausen.
+- **Start und Wiederanlauf:** Beim Start wird bis zu 1,5 s gemeinsam auf die vier Sensoradressen gewartet. Vor einem blockierenden Setup- oder Wiederanlaufversuch wird die Adresse geprüft, damit ein fehlender Sensor den Loop nicht lange anhält. Während notwendiger Wartezeiten bedient ein Idle-Hook weiterhin den Teensy-Link.
+- **Diagnose:** Serielle Ausgaben über USB/Serial sind im Spielprogramm deaktiviert, da der XIAO ESP32-S3 sonst erst mit offenem seriellen Monitor startet. Radar- und Linkstatus werden stattdessen an den Teensy übertragen und dort in der PDS-Diagnose angezeigt.
 - **Datensatz:** `RadarData { Dist, DistRaw, Strenght, Peaks, isCon, Time }` —
   - `Dist` ist der **alpha-beta-gefilterte Wert in Counts**, `DistRaw` der ungefilterte (für die Positions-Fusion); Counts, nicht direkt mm
   - `Strenght` = Signalqualität des Peaks,

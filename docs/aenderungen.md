@@ -20,18 +20,18 @@ Die Graphen werden mit GitGraph.js im Browser gerendert: ein Punkt pro Commit, d
 
 | Datum | Projekt | Commit | Autor | Änderung (kurz) |
 |---|---|---|---|---|
+| 2026-12-18 | Teensy | `e8d95cff` | Tobias Schauer (Laptop) | Motoren: ESCON-Rueckmeldung auf Plausibilitaet pruefen -- 0… |
+| 2026-12-18 | Teensy | `394fba39` | Tobias Schauer (Laptop) | Motoren: Ist-Richtung auswerten, ESCON-Rohspannungen und Ri… |
+| 2026-12-18 | Teensy | `d353b92f` | Tobias Schauer (Laptop) | PID: D-Anteil des Heading-Reglers umgedreht (HEADING_PID_D_… |
+| 2026-12-18 | ESP32 | `de702e07` | Tobias Schauer (Laptop) | ESP: alle seriellen Ausgaben aus dem Spielcode entfernt --… |
+| 2026-12-18 | ESP32 | `cd18b8e0` | Tobias Schauer (Laptop) | params: I2C_BUS_HZ 1 MHz -> 400 kHz (Datenblatt-Maximum BNO… |
+| 2026-12-18 | Teensy | `3e8cb763` | Tobias Schauer (Laptop) | Link: SerialSync MAX_VARS 40 -> 64 -- Radar-Werte Re/Hi/Li… |
+| 2026-12-18 | ESP32 | `b0996fff` | Tobias Schauer (Laptop) | Link: SerialSync MAX_VARS 40 -> 64 (Radar Re/Hi/Li kamen ni… |
+| 2026-12-18 | Teensy | `4a5d1235` | Tobias Schauer (Laptop) | Move: Vorwaertsfahrt korrigiert (fuhr 90 Grad rechts), PDS:… |
 | 2026-12-11 | Teensy | `d9d72b0e` | JuKimpfler | Merge: origin/AI/pid-omega-vorzeichen -> master |
+| 2026-12-11 | Teensy | `628a61a6` | Julius Kimpfler | systemlib: Radar-Diagnose alle 5 s wiederholen -- veraender… |
+| 2026-12-11 | ESP32 | `c0315d99` | Julius Kimpfler | RadarArray: bei Sensor-Ausfall Messwerte nullen -- eingefro… |
+| 2026-12-11 | Teensy | `5ddf93ce` | Julius Kimpfler | PID: Defaults auf die am Roboter abgestimmten Werte Kp=0.6… |
+| 2026-12-11 | Teensy | `fd624ea2` | Julius Kimpfler | Move/params: WHEEL_SIGN_* je Rad und MOVE_WHEEL_ANGLE_OFFSE… |
+| 2026-12-11 | Teensy | `b32586df` | Julius Kimpfler | systemlib: ESP-Link- und Radar-Status als Meldung in der PD… |
 | 2026-12-11 | Teensy | `9534bc56` | Julius Kimpfler | params: MOVE_OMEGA_SIGN +1 -- Omega-Anteil war invertiert,… |
-| 2026-12-11 | Teensy | `358b1ce6` | Julius Kimpfler | test: Motor-Test -- Taster sind aktiv-LOW, Logik invertiert… |
-| 2026-12-11 | Teensy | `827007d4` | Julius Kimpfler | Merge: AI/test-grundtest-radar-pds -> master |
-| 2026-12-11 | Teensy | `5d4d1a6c` | Julius Kimpfler | test: SW5 = Motor-Test -- Taster 1/2/3/5 treiben einzeln HR… |
-| 2026-12-11 | Teensy | `20ad1a97` | Julius Kimpfler | Move/params: Vorzeichen-Schalter MOVE_VY_SIGN und MOVE_OMEG… |
-| 2026-12-11 | Teensy | `db29bb3f` | Julius Kimpfler | PID: Referenzpunkt unterkritisch (Kp=1, Kd=1 als Defaults i… |
-| 2026-12-11 | Teensy | `025be97d` | Julius Kimpfler | Move: vy-Vorzeichen korrigiert ((sin, cos) statt (sin, -cos… |
-| 2026-12-11 | Teensy | `c4b7c9d2` | Julius Kimpfler | Move: Fahrwinkel-Umrechnung um 90 Grad entdreht (fahrenheit… |
-| 2026-12-11 | Teensy | `10d4790a` | Julius Kimpfler | test/systemlib: Kp=0 aus der GUI nicht uebernehmen (sonst D… |
-| 2026-12-11 | Teensy | `0962b0b4` | Julius Kimpfler | test: SW2 ist Motor-Enable (Kill in updateMotors) -- Modi a… |
-| 2026-12-11 | Teensy | `1b41a208` | Julius Kimpfler | Doku: Radar-Kanaele 140-155, Sketch-Basis 156, Schalterbele… |
-| 2026-12-11 | Teensy | `2852a120` | Julius Kimpfler | Test-Main (src/test.cpp) mit Schaltermodi + Radar-Kanaele i… |
-| 2026-12-05 | ESP32 | `d5b3cf53` | Tobias Schauer HOME | enum.h an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=H… |
-| 2026-12-04 | Teensy | `866787aa` | Tobias Schauer (Laptop) | Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor… |

@@ -52,7 +52,7 @@ Die Klassendiagramme wurden direkt aus dem Code von teensy_code und esp32_code m
 
 [:material-download: `klassen-sensoren.mmd` herunterladen](diagramme/klassen-sensoren.mmd){: download }
 
-## Heading-Regler (ADRC)
+## Heading-Regler (ADRC und PID)
 
 ``` mermaid
 --8<-- "diagramme/klassen-regler.mmd"

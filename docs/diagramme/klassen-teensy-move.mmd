@@ -93,7 +93,8 @@ classDiagram
     note for Move "Zeitscheiben-Prinzip: updateBallPath() rechnet hoechstens
     PF_SLICE_US je Zyklus und nur, wenn movePath() den Pathfinder
     gerade nicht braucht. Wandnaehe bremst moveDir() auf 5 %.
-    MOVE_VY_SIGN und MOVE_OMEGA_SIGN stehen standardmaessig auf 1."
+    MOVE_FWD_SIGN und MOVE_OMEGA_SIGN sowie WHEEL_SIGN_* kalibrieren
+    Fahr- und Drehrichtung. MOVE_WHEEL_ANGLE_OFFSET korrigiert den Winkel."
 
     note for pathfinder "Zeitscheibenfaehig: beginSearch() + stepSearch(budgetUs).
     Raster 90 x 120 mit Rand (92 x 122), PF_MAX_EXPANSIONS = 9000.

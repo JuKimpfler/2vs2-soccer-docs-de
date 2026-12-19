@@ -53,13 +53,16 @@ ihn per `srcFilter` aus dem Build heraus – er hat ein eigenes
   `setupPDS()` bindet die Systemwerte auf feste Kanäle in den Bereichen 0–138
   und die Radarwerte auf 140–155 – siehe
   `docs/PDS_Belegung.md` im teensy_code-Repo.
+  Die gemessene Drehzahl auf den Kanälen 20–23 wird mit
+  `PDS_MOTOR_IST_FULLSCALE` auf Prozent skaliert.
 * `systemlib::readSensors()` ruft `PDS.update()` – **bedingungslos**, in
   jedem Zyklus. Das muss so sein: erst `update()` liest die RX-Leitung aus.
   Hinge der Aufruf an `PDS.linkOk()`, käme die Verbindung nach dem ersten
   Aussetzer nie wieder zustande.
-* Eigene Sketch-Werte kommen mit `PDS.plot()` / `PDS.track()` hinzu. Der erste
-  freie Sketch-Kanal ist 156 (`PDS_CH_SKETCH_ERSTER`); der Build-Flag
-  `PDS_AUTO_CHANNEL_BASE=156` muss dazu passen.
+* Die Kanäle 156–167 zeigen Motor-Diagnosewerte; eigene Sketch-Werte kommen
+  danach mit `PDS.plot()` / `PDS.track()` hinzu. Der erste freie Sketch-Kanal
+  ist 168 (`PDS_CH_SKETCH_ERSTER`); der Build-Flag
+  `PDS_AUTO_CHANNEL_BASE=168` muss dazu passen.
 
 ### Radar-Kanäle
 
@@ -75,6 +78,22 @@ Vo (vorne), Re (rechts), Hi (hinten), Li (links):
 | 152–155 | `Radar_OK` | Sensor antwortet und ist konfiguriert |
 
 Die Radar-Tabelle erscheint in der Main-Ansicht der PDS-GUI.
+
+### Motor-Diagnose
+
+| Kanäle | Messwert | Einheit / Bedeutung |
+|---|---|---|
+| 156–159 | `Motor_AO_Drehz_VL` … `Motor_AO_Drehz_HR` | ESCON AO2-Rohspannung [mV], Stillstand etwa 1650 mV |
+| 160–163 | `Motor_AO_Strom_VL` … `Motor_AO_Strom_HR` | ESCON AO1-Rohspannung [mV] |
+| 164–167 | `Motor_Richtung_VL` … `Motor_Richtung_HR` | Ist-Drehrichtung −1/0/+1, 0 = Stillstand |
+
+Die Fahrmotoren melden Rohspannungen außerhalb von 100–3200 mV als ungültig.
+Ungültige Drehzahl-Rückmeldungen ergeben `Speed_real = 0`, damit ein
+unbeschalteter oder am Anschlag stehender ESCON-Ausgang nicht als volle
+Rückwärtsdrehzahl in der Odometrie landet. Statusmeldungen erscheinen in der
+PDS-Diagnosebox; fehlende Radarsensoren und der ESP-Link werden ebenfalls dort
+angezeigt. Der Radarstatus wird bei Änderungen und bei bestehendem ESP-Link
+alle fünf Sekunden erneut gemeldet.
 
 ---
 

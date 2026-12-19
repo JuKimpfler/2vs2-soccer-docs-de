@@ -205,6 +205,12 @@ Alle Sensoren messen **gleichzeitig**, `Radar.update()` **wartet nie** auf ein
 Messergebnis — Details und Zeitbedarf siehe
 [RadarArray](../sensoren/radar.md).
 
+Beim blockierenden Radar-Setup und bei den vom Treiber benötigten Wartezeiten
+bedient ein Idle-Hook `datasync.poll()`. Dadurch bleibt der serielle Link zum
+Teensy während des Radar-Starts und der nötigen XM125-Wartephasen aktiv. Die
+Radar-Bereitschaft wird über `Radar_Con` übertragen und auf dem Teensy in der
+PDS-Diagnosebox ausgegeben.
+
 ---
 
 ## Position aus den Radarwerten
