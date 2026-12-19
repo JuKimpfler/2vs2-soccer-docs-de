@@ -78,11 +78,16 @@ Diese Funktionen gab es schon, die neuen bauen darauf auf.
 | `moveToPoint(X, Y, Speed, Andrehwinkel)` | Alte 4-Argument-Variante: Speed nimmt linear mit dem Abstand ab (voller Speed ab 40 cm), unter 5 cm Stopp |
 | `setHeading(rad)`, `giveHeadingController()` | Soll-Winkel setzen, Reglerausgang lesen |
 
-Die Vorzeichen der Radmischung lassen sich in `lib/include/params.h` über
-`MOVE_VY_SIGN` und `MOVE_OMEGA_SIGN` an die Verdrahtung anpassen. Beide stehen
-standardmäßig auf `1`; `MOVE_VY_SIGN` korrigiert die Vorwärtskomponente von
-`setOmniWheelDir()`, `MOVE_OMEGA_SIGN` das Drehsignal in beiden
-Omni-Radmischungen. Die Werte können per Build-Flag überschrieben werden.
+Die Fahrtrichtung lässt sich in `lib/include/params.h` kalibrieren:
+`MOVE_FWD_SIGN` korrigiert die Vorwärtsrichtung (`MOVE_VY_SIGN` bleibt als
+Alias für ältere Build-Flags erhalten), `MOVE_OMEGA_SIGN` das Drehsignal.
+Zusätzlich korrigieren `WHEEL_SIGN_VL`, `WHEEL_SIGN_VR`, `WHEEL_SIGN_HL` und
+`WHEEL_SIGN_HR` einzelne Radvorzeichen; `MOVE_WHEEL_ANGLE_OFFSET` gleicht
+einen konstanten Winkelversatz aus. Die Vorzeichen sind standardmäßig `1`,
+der Winkelversatz `0`; alle Werte können per Build-Flag überschrieben werden.
+Bei `setOmniWheelDir()` bedeutet 0° vorwärts und ein positiver Winkel links;
+der Vorwärtsanteil wird auf `vx`, der seitliche Anteil mit umgekehrtem
+Vorzeichen auf `vy` gemischt.
 
 ---
 
@@ -350,8 +355,10 @@ Alle Werte sind optional, die Defaults stehen in `Move.cpp` (außer den `SPatter
 | `MOVE_MAX_ACCEL_PCT_S` | 600 | Max. Speed-Zunahme in %/s, 0 = aus |
 | `MOVE_RESTART_GAP_MS` | 300 | Aufrufpause, ab der das Pattern neu startet |
 | `MOVE_TARGET_TOL_CM` | 0.0 | Zieländerung bis zu diesem Wert startet das Pattern nicht neu |
-| `MOVE_VY_SIGN` | 1 | Vorzeichen der Vorwärtskomponente in `setOmniWheelDir()` |
+| `MOVE_FWD_SIGN` | 1 | Vorzeichen der Vorwärtskomponente in `setOmniWheelDir()`; `MOVE_VY_SIGN` ist der Legacy-Alias |
 | `MOVE_OMEGA_SIGN` | 1 | Vorzeichen des Drehanteils in beiden Omni-Radmischungen |
+| `WHEEL_SIGN_VL/VR/HL/HR` | 1 | Vorzeichenkorrektur je Fahrmotor |
+| `MOVE_WHEEL_ANGLE_OFFSET` | 0° | gemeinsamer Winkelversatz der Radmischung |
 | `ARRAY_MAX_POINTS` | 16 | Max. Punkte in der Liste (ca. 14 Byte je Punkt) |
 | `ARRAY_HEADING_TOL_DEG` | 5.0 | Winkeltoleranz zum Weiterschalten, 0 = nicht prüfen |
 | `PF_REPLAN_MS` | 300 | Neuplanung solange unterwegs |

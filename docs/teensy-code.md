@@ -46,7 +46,7 @@ extra_script.py         registriert Custom Targets (Build+BT-Upload Node1/2/beid
 | `-O2` | Optimierungsstufe 2 |
 | `-Wall` | Warnungen einschalten |
 | `ACTIVE_CHANNELS=200` | PDS-Kanäle mit Namen/Bindung (≤ `MAX_FLOATS=200`) |
-| `PDS_AUTO_CHANNEL_BASE=156` | Kanäle 0–138 sind Systemwerte, 140–155 Radarwerte; der Sketch bekommt ab 156 automatisch Kanäle. Ohne das Flag würde der Sketch feste Kanäle überschreiben; ein zu kleiner Wert bricht den Build ab (`static_assert` in `setupPDS()`) |
+| `PDS_AUTO_CHANNEL_BASE=168` | Kanäle 0–138 sind Systemwerte, 140–155 Radarwerte, 156–167 Motor-Diagnose; der Sketch bekommt ab 168 automatisch Kanäle. Ohne das Flag würde der Sketch feste Kanäle überschreiben; ein zu kleiner Wert bricht den Build ab (`static_assert` in `setupPDS()`) |
 | `UART_DBG=Serial1` | Debug-UART: Main V2.0 führt den DBG-INTERCON auf Teensy 0/1 = Serial1. Muss im Ini stehen, weil `params_PDS.h` `enum.h` nicht sieht |
 | `PDS_MAX_UNITS=64` | `setupPDS()` vergibt allein 30 Einheiten; 64 Einträge kosten 576 Byte RAM, ohne Reserve verwirft `PDS.setUnit()` die Einheit nur |
 | `PDS_Mode` | **D_Mode_Game** (Build ohne Debug-Signale, laufzeitoptimiert) oder **D_Mode_Test** (mit PDS/seriellen Ausgaben, kann verzögerte Laufzeit haben) |
@@ -55,6 +55,7 @@ extra_script.py         registriert Custom Targets (Build+BT-Upload Node1/2/beid
 
 - Die PDS-Bibliothek (Telemetrie/Fernsteuerung) liegt in `lib/PDS` und ist eine Kopie aus dem Repo `Robotic_PDS`; aktualisiert wird sie mit `python tools/sync_pds.py`.
 - Kanalbelegung: `docs/PDS_Belegung.md` im Repo; Kanalplan: `lib/PDS/pds_channels.h`.
+- Kanäle 156–159 zeigen die rohen ESCON-Drehzahl-Ausgänge (AO2) in mV, 160–163 die Strom-Ausgänge (AO1) in mV und 164–167 die Ist-Richtung der vier Fahrmotoren. Eigene Sketch-Kanäle beginnen ab 168.
 - Optional abschaltbare Feinstellungen (auskommentiert im Ini): Deskriptor-Wiederholung, Event-Queue, Firmware-Version für die GUI, GUI-Einstellungen, Blockierfreiheit (`PDS_UPDATE_BUDGET_US`, `PDS_UPDATE_PANIC_US`, RX-Byte-Budget).
 
 ### Test-Sketch (`src/test.cpp`)
@@ -74,7 +75,8 @@ Motoren wählen SW1, SW3, SW4 und SW5 den Modus in dieser Priorität:
 Im Motor-Test treiben die gehaltenen Taster BTN1/BTN2/BTN3/BTN5 einzeln HR/HL/VL/VR
 mit 30 % an; BTN4 hat keine Funktion. Die Taster sind aktiv-LOW (gedrückt = 0).
 Der PID-Test nutzt `setupHeadingController(false)` und die GUI-Werte `PID_P`
-und `PID_D` (Standard jeweils 1). Ein GUI-Wert `PID_P=0` wird ignoriert und
+und `PID_D` (Standard `0.6` bzw. `0.0`). Der D-Anteil wird mit
+`HEADING_PID_D_SIGN=-1` an die gemessene Drehrichtung angepasst. Ein GUI-Wert `PID_P=0` wird ignoriert und
 einmalig gemeldet, damit der Regler nicht zum D-only-Regler wird. PDS-Plots
 zeigen Sollwinkel, Winkelfehler, Reglerausgang, Rad-Omega, GUI-Rohwerte und
 aktive PID-Werte.
@@ -153,7 +155,7 @@ Jede Platine/jeder Sensor lässt sich per Flag abschalten (`1` = an, Default). A
 `setupHeadingController(bool useADRC = true)` wählt den Reglertyp. Standardmäßig wird ADRC verwendet; mit `setupHeadingController(false)` lässt sich weiterhin PID auswählen. Für beide Typen werden Instant- und Slow-Drehprofile angelegt und parallel berechnet:
 
 - **ADRC (Default):** Instant-Profil mit Ordnung `SECOND`, `wc = 15`, `wo = 80` (≈ 5× `wc`), `b0 = 8` und `outputRateLimit = 6`; Slow-Profil mit `wc = 6`, `wo = 30` und `outputRateLimit = 3`.
-- **PID:** Instant-Profil mit `Kp/Ki/Kd = 1/0/1` (GUI-Standard, unterkritischer Referenzpunkt), Slow-Profil mit `Kp = 0.08` und `outputRateLimit = 3`; der D-Anteil ist gefiltert und wird mit `sampleHoldDerivative` nur bei einem neuen Heading-Wert vom ESP neu berechnet.
+- **PID:** Instant-Profil mit `Kp/Ki/Kd = 0.6/0/0` (am Roboter abgestimmt, GUI-Standard), Slow-Profil mit `Kp = 0.08` und `outputRateLimit = 3`; der D-Anteil ist gefiltert, sein Vorzeichen ist per `HEADING_PID_D_SIGN` (Default `-1`) einstellbar und wird mit `sampleHoldDerivative` nur bei einem neuen Heading-Wert vom ESP neu berechnet.
 
 `moveDir()`, beide `moveToPoint()`-Varianten und `movePath()` akzeptieren optional `Slow = true`, um das langsamere Drehprofil zu verwenden; ohne den Parameter gilt weiterhin Instant. Ein `ArrayPoint` kann das Profil ebenfalls über sein `Slow`-Feld wählen. `HEADING_SLOW_WC`, `HEADING_SLOW_WO`, `HEADING_SLOW_KP` und `HEADING_SLOW_RATE` überschreiben die Slow-Parameter per Build-Flag. Die Slow-Werte sind laut Quellcode Startwerte und auf dem Roboter noch nicht erprobt.
 

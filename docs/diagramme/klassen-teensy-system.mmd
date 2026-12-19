@@ -87,6 +87,9 @@ classDiagram
         +bool Dir_real
         +float Speed_diff
         +bool is_running
+        +int16_t AO_rpm_mV
+        +int16_t AO_cur_mV
+        +bool fb_ok
     }
 
     class PositionData {
@@ -124,7 +127,7 @@ classDiagram
 
     systemlib_Teensy *-- MotorData : 5 Motoren VL, VR, HL, HR, Dribbler
     systemlib_Teensy *-- PositionData : Position, Ball_Position, TeamBall
-    systemlib_Teensy *-- PDS_PowerDebugger : Telemetrie, Kanaele 0-139 System
+    systemlib_Teensy *-- PDS_PowerDebugger : System 0-139, Radar 140-155, Motor 156-167, Sketch ab 168
     systemlib_Teensy *-- Move : Fahrlogik, Hooks in initialize()
     systemlib_Teensy *-- DataSync : ESP-Daten
     systemlib_Teensy *-- LineDetector : Linienerkennung 48 Sensoren
