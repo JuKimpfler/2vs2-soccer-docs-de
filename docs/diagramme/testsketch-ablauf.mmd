@@ -10,7 +10,7 @@ flowchart TD
     sw3 -- "Nein" --> sw4{"SW4 an?"}
     sw4 -- "Ja" --> position["Feldmitte anfahren"]
     sw4 -- "Nein" --> sw5{"SW5 an?"}
-    sw5 -- "Ja" --> motors["BTN1/2/3/5 treiben HR/HL/VL/VR"]
+    sw5 -- "Ja" --> motors["Gedrückte BTN1/2/3/5 (aktiv-LOW) treiben HR/HL/VL/VR mit 30 %"]
     sw5 -- "Nein" --> off
     pid --> loop
     straight --> loop
