@@ -56,6 +56,7 @@ extra_script.py         registriert Custom Targets (Build+BT-Upload Node1/2/beid
 - Die PDS-Bibliothek (Telemetrie/Fernsteuerung) liegt in `lib/PDS` und ist eine Kopie aus dem Repo `Robotic_PDS`; aktualisiert wird sie mit `python tools/sync_pds.py`.
 - Kanalbelegung: `docs/PDS_Belegung.md` im Repo; Kanalplan: `lib/PDS/pds_channels.h`.
 - Kanäle 156–159 zeigen die rohen ESCON-Drehzahl-Ausgänge (AO2) in mV, 160–163 die Strom-Ausgänge (AO1) in mV und 164–167 die Ist-Richtung der vier Fahrmotoren. Eigene Sketch-Kanäle beginnen ab 168.
+- Die Rückmeldung gilt als plausibel, wenn AO2 zwischen 100 und 3200 mV liegt. Außerhalb dieses Bereichs setzt `updateMotors()` die Ist-Drehzahl auf 0, statt einen Anschlag als volle Rückwärtsdrehzahl in PDS und Odometrie zu übernehmen; unplausible AO1-Werte setzen den Strom auf 0. Die Rohspannungen bleiben zur Diagnose sichtbar.
 - Optional abschaltbare Feinstellungen (auskommentiert im Ini): Deskriptor-Wiederholung, Event-Queue, Firmware-Version für die GUI, GUI-Einstellungen, Blockierfreiheit (`PDS_UPDATE_BUDGET_US`, `PDS_UPDATE_PANIC_US`, RX-Byte-Budget).
 
 ### Test-Sketch (`src/test.cpp`)
