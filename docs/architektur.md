@@ -111,7 +111,7 @@ Der Weg der Zykluszeit im Code:
 1. ESP32 stoppt in `loop()` die Zykluszeit (`elapsedMicros cycle_tim`).
 2. `sys.guards.endCycle(...)` führt Min/Mittel/Max über ein 1-s-Fenster.
 3. Die Werte landen als `Cycle_min/avg/max/Cycle_time` in der `DataSync`.
-4. Der Teensy gibt sie über PDS aus (Systemkanäle 0–138, Radar 140–155, Sketch ab 156) — so sieht man auf dem Debug/GUI-Klienten sofort, wenn der ESP ins Stocken kommt.
+4. Der Teensy gibt sie über PDS aus (Systemkanäle 0–138, Radar 140–155, Motor-Diagnose 156–167, Sketch ab 168) — so sieht man auf dem Debug/GUI-Klienten sofort, wenn der ESP ins Stocken kommt.
 
 ## Taktik-Zustandsmaschine (Teensy)
 
