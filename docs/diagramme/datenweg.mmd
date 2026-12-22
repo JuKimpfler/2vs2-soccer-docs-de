@@ -5,6 +5,6 @@ flowchart TD
     FUS -->|"DataSync (seriell)"| READ["Teensy: readSensors()"]
     READ --> REG["Heading-Regler"]
     READ --> TAK["A*-Taktik (claudeTactic …)"]
-    READ --> PDS["PDS-Telemetrie (System 0–138, Radar 140–155, Sketch ab 156)"]
+    READ --> PDS["PDS-Telemetrie (System 0–138, Radar 140–155, Motor-Diagnose 156–167, Sketch ab 168)"]
     REG --> MOT["4× ESCON-Motoren"]
     PDS --> DBG["Serial1 → Debug/GUI"]
